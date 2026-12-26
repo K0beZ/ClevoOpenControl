@@ -1,3 +1,14 @@
+## 0.0.8.0
+- Unify all icons in one vector set, fix icon/text, button and OSD alignment, keep the DPMS row on one line, equalize About card heights, and refresh README screenshots.
+- Share timers, telemetry snapshots, storage, ranges, runtime policy and hardware rules; enable Efficiency mode only while hidden or minimized, with LibreHardwareMonitor as a background fallback.
+- Remove duplicate input validation while keeping write verification and rollback.
+- Migrate older profiles on load, update lock keys from key events, and keep the OSD from stealing focus.
+- Fix missing shared theme brushes that could crash the About page during layout.
+- Keep slider thumbs fully opaque in hover, pressed and disabled states so the track never shows through them.
+- Match the retained Lucide GPU, fan and wind line glyphs to Fluent regular ink size and stroke weight.
+- Cloak new windows until their first rendered frame is committed, show only the current version's notes in an auto-sized card inside the changelog window without re-rendering it after display or drawing a footer divider, removing the white/black flash and flicker when dialogs open.
+- Fit the GPU management and dashboard windows to their content to remove stray scrollbars, keep English memory specs on one line, and draw input and ComboBox outlines as inset fills so rounded borders stay even at fractional DPI scaling.
+
 ## 0.0.7.7
 - Click the display model pill to view EDID details: model, ID, size, manufacture date, resolution, pixel density, gamma, DPMS and input.
 - System information includes Intel ME firmware below EC firmware; memory temperature rows use unique DIMM A1/B1 labels.

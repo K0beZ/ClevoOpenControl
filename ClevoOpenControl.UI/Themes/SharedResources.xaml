@@ -6,6 +6,14 @@
         <ResourceDictionary x:Key="Default">
             <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="#FF202020" />
             <SolidColorBrush x:Key="ContextMenuBackground" Color="#FF2B2B2B" />
+            <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#C5FFFFFF" />
+            <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#87FFFFFF" />
+            <SolidColorBrush x:Key="TextFillColorDisabledBrush" Color="#5DFFFFFF" />
+            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#0DFFFFFF" />
+            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#19000000" />
+            <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#12FFFFFF" />
+            <SolidColorBrush x:Key="ControlStrokeColorSecondaryBrush" Color="#18FFFFFF" />
             <SolidColorBrush x:Key="ControlElevationBorderBrush" Color="#FF3A3A3A" />
             <SolidColorBrush x:Key="AccentControlElevationBorderBrush" Color="{ThemeResource SystemAccentColor}" />
             <SolidColorBrush x:Key="TextControlElevationBorderBrush" Color="#FF3A3A3A" />
@@ -44,6 +52,8 @@
             <SolidColorBrush x:Key="SliderOuterThumbBackground" Color="{ThemeResource SystemAccentColor}" />
             <SolidColorBrush x:Key="SliderThumbBackground" Color="#FF2B2B2B" />
             <SolidColorBrush x:Key="SliderThumbBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="SliderThumbHoverBrush" Color="{ThemeResource SystemAccentColorLight3}" />
+            <SolidColorBrush x:Key="SliderThumbPressedBrush" Color="{ThemeResource SystemAccentColorLight1}" />
             <SolidColorBrush x:Key="SliderTrackFillDisabled" Color="#FF5D5D5D" />
             <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="#FF5D5D5D" />
             <SolidColorBrush x:Key="SliderTickFillDisabled" Color="#FF5D5D5D" />
@@ -51,6 +61,14 @@
         <ResourceDictionary x:Key="Dark">
             <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="#FF202020" />
             <SolidColorBrush x:Key="ContextMenuBackground" Color="#FF2B2B2B" />
+            <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#C5FFFFFF" />
+            <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#87FFFFFF" />
+            <SolidColorBrush x:Key="TextFillColorDisabledBrush" Color="#5DFFFFFF" />
+            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#0DFFFFFF" />
+            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#19000000" />
+            <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#12FFFFFF" />
+            <SolidColorBrush x:Key="ControlStrokeColorSecondaryBrush" Color="#18FFFFFF" />
             <SolidColorBrush x:Key="ControlElevationBorderBrush" Color="#FF3A3A3A" />
             <SolidColorBrush x:Key="AccentControlElevationBorderBrush" Color="{ThemeResource SystemAccentColor}" />
             <SolidColorBrush x:Key="TextControlElevationBorderBrush" Color="#FF3A3A3A" />
@@ -89,6 +107,8 @@
             <SolidColorBrush x:Key="SliderOuterThumbBackground" Color="{ThemeResource SystemAccentColor}" />
             <SolidColorBrush x:Key="SliderThumbBackground" Color="#FF2B2B2B" />
             <SolidColorBrush x:Key="SliderThumbBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="SliderThumbHoverBrush" Color="{ThemeResource SystemAccentColorLight3}" />
+            <SolidColorBrush x:Key="SliderThumbPressedBrush" Color="{ThemeResource SystemAccentColorLight1}" />
             <SolidColorBrush x:Key="SliderTrackFillDisabled" Color="#FF5D5D5D" />
             <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="#FF5D5D5D" />
             <SolidColorBrush x:Key="SliderTickFillDisabled" Color="#FF5D5D5D" />
@@ -142,6 +162,8 @@
             <SolidColorBrush x:Key="SliderOuterThumbBackground" Color="{ThemeResource SystemAccentColor}" />
             <SolidColorBrush x:Key="SliderThumbBackground" Color="#FFFBFBFB" />
             <SolidColorBrush x:Key="SliderThumbBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="SliderThumbHoverBrush" Color="{ThemeResource SystemAccentColor}" />
+            <SolidColorBrush x:Key="SliderThumbPressedBrush" Color="{ThemeResource SystemAccentColorDark2}" />
             <SolidColorBrush x:Key="SliderTrackFillDisabled" Color="#FFD6D6D6" />
             <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="#FFD6D6D6" />
             <SolidColorBrush x:Key="SliderTickFillDisabled" Color="#FFD6D6D6" />
@@ -149,6 +171,14 @@
         <ResourceDictionary x:Key="HighContrast">
             <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ContextMenuBackground" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="TextFillColorDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
+            <SolidColorBrush x:Key="ControlStrokeColorSecondaryBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
             <SolidColorBrush x:Key="ControlElevationBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="AccentControlElevationBorderBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="TextControlElevationBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
@@ -187,6 +217,8 @@
             <SolidColorBrush x:Key="SliderOuterThumbBackground" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="SliderThumbBackground" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="SliderThumbBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="SliderThumbHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="SliderThumbPressedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="SliderTrackFillDisabled" Color="{ThemeResource SystemColorGrayTextColor}" />
             <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="{ThemeResource SystemColorGrayTextColor}" />
             <SolidColorBrush x:Key="SliderTickFillDisabled" Color="{ThemeResource SystemColorGrayTextColor}" />
@@ -198,8 +230,19 @@
     <Thickness x:Key="CardGap">0,0,0,12</Thickness>
     <x:Double x:Key="CardSpacing">12</x:Double>
     <x:Double x:Key="ControlHeight">32</x:Double>
+    <GridLength x:Key="WindowHeaderHeight">48</GridLength>
+    <x:Double x:Key="TrendChartHeight">200</x:Double>
+    <Thickness x:Key="DialogContentMargin">20,2,20,12</Thickness>
+    <Thickness x:Key="DialogFooterMargin">20,0,20,16</Thickness>
+    <x:Double x:Key="NoticeBadgeSize">44</x:Double>
+    <x:Double x:Key="NoticeIconSize">24</x:Double>
     <x:Double x:Key="ActionMinWidth">72</x:Double>
     <x:Double x:Key="NumericFieldWidth">72</x:Double>
+    <!-- 1 DIP outlines are painted as an outer fill plus an inset fill (radius minus
+         thickness): stroked rounded borders show a brighter, thicker seam at corners
+         under fractional DPI scaling. -->
+    <CornerRadius x:Key="AppControlInnerCornerRadius">3,3,3,3</CornerRadius>
+    <CornerRadius x:Key="AppOverlayInnerCornerRadius">7,7,7,7</CornerRadius>
     <x:Double x:Key="SliderInnerThumbWidth">6</x:Double>
     <x:Double x:Key="SliderInnerThumbHeight">6</x:Double>
     <x:Double x:Key="SliderHorizontalThumbWidth">18</x:Double>
@@ -207,7 +250,6 @@
     <Thickness x:Key="SliderBorderThemeThickness">0</Thickness>
 
     <FontFamily x:Key="AppFontFamily">Segoe UI, Microsoft YaHei UI, Segoe UI Variable Text</FontFamily>
-    <FontFamily x:Key="IconFontFamily">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
     <FontFamily x:Key="AppMonoFontFamily">Cascadia Mono, Consolas, Microsoft YaHei UI</FontFamily>
 
     <Style TargetType="TextBlock">
@@ -460,28 +502,32 @@
                                 <VisualState x:Name="Normal" />
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
-                                        <Setter Target="BorderElement.Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
-                                        <Setter Target="BorderElement.BorderBrush" Value="{ThemeResource TextControlBorderBrushPointerOver}" />
+                                        <Setter Target="BorderElement.Background" Value="{ThemeResource TextControlBorderBrushPointerOver}" />
+                                        <Setter Target="BackgroundElement.Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Focused">
                                     <VisualState.Setters>
-                                        <Setter Target="BorderElement.BorderBrush" Value="{ThemeResource TextControlBorderBrushFocused}" />
+                                        <Setter Target="BorderElement.Background" Value="{ThemeResource TextControlBorderBrushFocused}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Disabled">
                                     <VisualState.Setters>
-                                        <Setter Target="BorderElement.Opacity" Value="0.5" />
+                                        <Setter Target="Chrome.Opacity" Value="0.5" />
                                         <Setter Target="ContentElement.Opacity" Value="0.6" />
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <Border x:Name="BorderElement"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="{TemplateBinding CornerRadius}" />
+                        <Grid x:Name="Chrome">
+                            <Border x:Name="BorderElement"
+                                    Background="{TemplateBinding BorderBrush}"
+                                    CornerRadius="{TemplateBinding CornerRadius}" />
+                            <Border x:Name="BackgroundElement"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="{StaticResource AppControlInnerCornerRadius}"
+                                    Margin="{TemplateBinding BorderThickness}" />
+                        </Grid>
                         <ScrollViewer x:Name="ContentElement"
                                       Margin="{TemplateBinding BorderThickness}"
                                       Padding="{TemplateBinding Padding}"
@@ -513,28 +559,32 @@
                                 <VisualState x:Name="Normal" />
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
-                                        <Setter Target="BorderElement.Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
-                                        <Setter Target="BorderElement.BorderBrush" Value="{ThemeResource TextControlBorderBrushPointerOver}" />
+                                        <Setter Target="BorderElement.Background" Value="{ThemeResource TextControlBorderBrushPointerOver}" />
+                                        <Setter Target="BackgroundElement.Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Focused">
                                     <VisualState.Setters>
-                                        <Setter Target="BorderElement.BorderBrush" Value="{ThemeResource TextControlBorderBrushFocused}" />
+                                        <Setter Target="BorderElement.Background" Value="{ThemeResource TextControlBorderBrushFocused}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Disabled">
                                     <VisualState.Setters>
-                                        <Setter Target="BorderElement.Opacity" Value="0.5" />
+                                        <Setter Target="Chrome.Opacity" Value="0.5" />
                                         <Setter Target="ContentElement.Opacity" Value="0.6" />
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <Border x:Name="BorderElement"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="{TemplateBinding CornerRadius}" />
+                        <Grid x:Name="Chrome">
+                            <Border x:Name="BorderElement"
+                                    Background="{TemplateBinding BorderBrush}"
+                                    CornerRadius="{TemplateBinding CornerRadius}" />
+                            <Border x:Name="BackgroundElement"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="{StaticResource AppControlInnerCornerRadius}"
+                                    Margin="{TemplateBinding BorderThickness}" />
+                        </Grid>
                         <ScrollViewer x:Name="ContentElement"
                                       Margin="{TemplateBinding BorderThickness}"
                                       Padding="{TemplateBinding Padding}"
@@ -558,6 +608,12 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="MinHeight" Value="{StaticResource ControlHeight}" />
         <Setter Property="BorderThickness" Value="1" />
+        <!-- WinUI's default ComboBox padding is 12,5,0,7, which lifts the content
+             about 1 DIP above the box centre. Keep the horizontal inset and centre
+             the text vertically so it shares the row's visual centre line. -->
+        <Setter Property="Padding" Value="12,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
         <!-- A dropdown list only scrolls vertically; disabling the horizontal rail also
@@ -585,7 +641,7 @@
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Background" Storyboard.TargetProperty="Background">
                                             <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ComboBoxBackgroundPointerOver}" />
                                         </ObjectAnimationUsingKeyFrames>
-                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Background" Storyboard.TargetProperty="BorderBrush">
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="BackgroundBorder" Storyboard.TargetProperty="Background">
                                             <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ComboBoxBorderBrushPointerOver}" />
                                         </ObjectAnimationUsingKeyFrames>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Foreground">
@@ -606,7 +662,7 @@
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Background" Storyboard.TargetProperty="Background">
                                             <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ComboBoxBackgroundPressed}" />
                                         </ObjectAnimationUsingKeyFrames>
-                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Background" Storyboard.TargetProperty="BorderBrush">
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="BackgroundBorder" Storyboard.TargetProperty="Background">
                                             <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ComboBoxBorderBrushPressed}" />
                                         </ObjectAnimationUsingKeyFrames>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Foreground">
@@ -627,7 +683,7 @@
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Background" Storyboard.TargetProperty="Background">
                                             <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ComboBoxBackgroundDisabled}" />
                                         </ObjectAnimationUsingKeyFrames>
-                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Background" Storyboard.TargetProperty="BorderBrush">
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="BackgroundBorder" Storyboard.TargetProperty="Background">
                                             <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource ComboBoxBorderBrushDisabled}" />
                                         </ObjectAnimationUsingKeyFrames>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HeaderContentPresenter" Storyboard.TargetProperty="Foreground">
@@ -749,7 +805,10 @@
                         </Grid.ColumnDefinitions>
                         <ContentPresenter x:Name="HeaderContentPresenter" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" FlowDirection="{TemplateBinding FlowDirection}" Foreground="{ThemeResource ComboBoxHeaderForeground}" FontWeight="{ThemeResource ComboBoxHeaderThemeFontWeight}" LineHeight="20" Margin="{ThemeResource ComboBoxTopHeaderMargin}" TextWrapping="Wrap" VerticalAlignment="Top" Visibility="Collapsed" x:DeferLoadStrategy="Lazy" />
                         <Border x:Name="HighlightBackground" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="-4" Background="{ThemeResource ComboBoxBackgroundFocused}" BorderBrush="{ThemeResource ComboBoxBackgroundBorderBrushFocused}" BorderThickness="0" CornerRadius="{StaticResource ComboBoxHiglightBorderCornerRadius}" Opacity="0" />
-                        <Border x:Name="Background" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Control.IsTemplateFocusTarget="True" MinWidth="{ThemeResource ComboBoxThemeMinWidth}" />
+                        <Grid x:Name="BackgroundRoot" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Control.IsTemplateFocusTarget="True" MinWidth="{ThemeResource ComboBoxThemeMinWidth}">
+                            <Border x:Name="BackgroundBorder" Background="{TemplateBinding BorderBrush}" CornerRadius="{TemplateBinding CornerRadius}" />
+                            <Border x:Name="Background" Background="{TemplateBinding Background}" CornerRadius="{StaticResource AppControlInnerCornerRadius}" Margin="{TemplateBinding BorderThickness}" />
+                        </Grid>
                         <Rectangle x:Name="Pill" Style="{StaticResource ComboBoxItemPill}" Margin="1,0,0,0" Grid.Row="1" Grid.Column="0" Opacity="0">
                             <Rectangle.RenderTransform>
                                 <CompositeTransform x:Name="PillTransform" ScaleY="1" />
@@ -768,24 +827,26 @@
                         </winui:AnimatedIcon>
                         <ContentPresenter x:Name="DescriptionPresenter" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Foreground="{ThemeResource SystemControlDescriptionTextForegroundBrush}" Content="{TemplateBinding Description}" x:Load="False" />
                         <Popup x:Name="Popup">
-                            <Border x:Name="PopupBorder" Background="{ThemeResource ComboBoxDropDownBackground}" BackgroundSizing="InnerBorderEdge" BorderBrush="{ThemeResource ComboBoxDropDownBorderBrush}" BorderThickness="{ThemeResource ComboBoxDropdownBorderThickness}" Margin="0,-0.5,0,-1" Padding="{ThemeResource ComboBoxDropdownBorderPadding}" HorizontalAlignment="Stretch" CornerRadius="{ThemeResource OverlayCornerRadius}">
-                                <ScrollViewer x:Name="ScrollViewer"
-                                    Foreground="{ThemeResource ComboBoxDropDownForeground}"
-                                    MinWidth="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.DropDownContentMinWidth}"
-                                    VerticalSnapPointsType="OptionalSingle"
-                                    VerticalSnapPointsAlignment="Near"
-                                    HorizontalScrollMode="{TemplateBinding ScrollViewer.HorizontalScrollMode}"
-                                    HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
-                                    VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
-                                    VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
-                                    IsHorizontalRailEnabled="{TemplateBinding ScrollViewer.IsHorizontalRailEnabled}"
-                                    IsVerticalRailEnabled="{TemplateBinding ScrollViewer.IsVerticalRailEnabled}"
-                                    IsDeferredScrollingEnabled="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
-                                    BringIntoViewOnFocusChange="{TemplateBinding ScrollViewer.BringIntoViewOnFocusChange}"
-                                    ZoomMode="Disabled"
-                                    AutomationProperties.AccessibilityView="Raw">
-                                    <ItemsPresenter Margin="{ThemeResource ComboBoxDropdownContentMargin}" />
-                                </ScrollViewer>
+                            <Border x:Name="PopupBorder" Background="{ThemeResource ComboBoxDropDownBorderBrush}" Margin="0,-0.5,0,-1" HorizontalAlignment="Stretch" CornerRadius="{ThemeResource OverlayCornerRadius}">
+                                <Border Background="{ThemeResource ComboBoxDropDownBackground}" CornerRadius="{StaticResource AppOverlayInnerCornerRadius}" Margin="{ThemeResource ComboBoxDropdownBorderThickness}" Padding="{ThemeResource ComboBoxDropdownBorderPadding}">
+                                    <ScrollViewer x:Name="ScrollViewer"
+                                        Foreground="{ThemeResource ComboBoxDropDownForeground}"
+                                        MinWidth="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.DropDownContentMinWidth}"
+                                        VerticalSnapPointsType="OptionalSingle"
+                                        VerticalSnapPointsAlignment="Near"
+                                        HorizontalScrollMode="{TemplateBinding ScrollViewer.HorizontalScrollMode}"
+                                        HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                                        VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
+                                        VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+                                        IsHorizontalRailEnabled="{TemplateBinding ScrollViewer.IsHorizontalRailEnabled}"
+                                        IsVerticalRailEnabled="{TemplateBinding ScrollViewer.IsVerticalRailEnabled}"
+                                        IsDeferredScrollingEnabled="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+                                        BringIntoViewOnFocusChange="{TemplateBinding ScrollViewer.BringIntoViewOnFocusChange}"
+                                        ZoomMode="Disabled"
+                                        AutomationProperties.AccessibilityView="Raw">
+                                        <ItemsPresenter Margin="{ThemeResource ComboBoxDropdownContentMargin}" />
+                                    </ScrollViewer>
+                                </Border>
                             </Border>
                         </Popup>
 
@@ -907,7 +968,7 @@
         </Setter>
     </Style>
 
-    <Style TargetType="Slider">
+    <Style x:Key="AppSliderStyle" TargetType="Slider">
         <Setter Property="Background" Value="{ThemeResource ControlStrongFillColorDefaultBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource AccentFillColorDefaultBrush}" />
         <Setter Property="BorderThickness" Value="0" />
@@ -924,14 +985,14 @@
                                 <VisualState x:Name="Normal" />
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
-                                        <Setter Target="HorizontalThumb.Opacity" Value="0.9" />
-                                        <Setter Target="VerticalThumb.Opacity" Value="0.9" />
+                                        <Setter Target="HorizontalThumb.Background" Value="{ThemeResource SliderThumbHoverBrush}" />
+                                        <Setter Target="VerticalThumb.Background" Value="{ThemeResource SliderThumbHoverBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
                                     <VisualState.Setters>
-                                        <Setter Target="HorizontalThumb.Opacity" Value="0.8" />
-                                        <Setter Target="VerticalThumb.Opacity" Value="0.8" />
+                                        <Setter Target="HorizontalThumb.Background" Value="{ThemeResource SliderThumbPressedBrush}" />
+                                        <Setter Target="VerticalThumb.Background" Value="{ThemeResource SliderThumbPressedBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Disabled">
@@ -946,17 +1007,17 @@
                                         <Setter Target="BottomTickBar.Fill" Value="{ThemeResource SliderTickFillDisabled}" />
                                         <Setter Target="LeftTickBar.Fill" Value="{ThemeResource SliderTickFillDisabled}" />
                                         <Setter Target="RightTickBar.Fill" Value="{ThemeResource SliderTickFillDisabled}" />
-                                        <Setter Target="HorizontalThumb.Opacity" Value="0.4" />
-                                        <Setter Target="VerticalThumb.Opacity" Value="0.4" />
+                                        <Setter Target="HorizontalThumb.Background" Value="{ThemeResource SliderTrackValueFillDisabled}" />
+                                        <Setter Target="VerticalThumb.Background" Value="{ThemeResource SliderTrackValueFillDisabled}" />
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="22" />
+                            <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <Grid x:Name="HorizontalTemplate" Grid.Row="0" Height="22">
+                        <Grid x:Name="HorizontalTemplate" Grid.Row="0" Height="22" VerticalAlignment="Center">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
@@ -980,11 +1041,12 @@
                                        Grid.Row="1" Grid.Column="0" RadiusX="2" RadiusY="2" />
                             <Thumb x:Name="HorizontalThumb" Grid.Row="0" Grid.RowSpan="3" Grid.Column="1"
                                    Width="18" Height="18" VerticalAlignment="Center"
+                                   Background="{ThemeResource AccentFillColorDefaultBrush}"
                                    DataContext="{TemplateBinding Value}" AutomationProperties.AccessibilityView="Raw">
                                 <Thumb.Template>
                                     <ControlTemplate TargetType="Thumb">
                                         <Grid Background="Transparent">
-                                            <Ellipse Fill="{ThemeResource AccentFillColorDefaultBrush}" />
+                                            <Ellipse Fill="{TemplateBinding Background}" />
                                             <Ellipse Width="6" Height="6" Fill="{ThemeResource SliderThumbBackground}" />
                                         </Grid>
                                     </ControlTemplate>
@@ -1019,11 +1081,12 @@
                                        Grid.Row="2" Grid.Column="1" RadiusX="2" RadiusY="2" />
                             <Thumb x:Name="VerticalThumb" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
                                    Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Background="{ThemeResource AccentFillColorDefaultBrush}"
                                    DataContext="{TemplateBinding Value}" AutomationProperties.AccessibilityView="Raw">
                                 <Thumb.Template>
                                     <ControlTemplate TargetType="Thumb">
                                         <Grid Background="Transparent">
-                                            <Ellipse Fill="{ThemeResource AccentFillColorDefaultBrush}" />
+                                            <Ellipse Fill="{TemplateBinding Background}" />
                                             <Ellipse Width="6" Height="6" Fill="{ThemeResource SliderThumbBackground}" />
                                         </Grid>
                                     </ControlTemplate>
@@ -1037,6 +1100,15 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <Style TargetType="Slider" BasedOn="{StaticResource AppSliderStyle}" />
+    <Style x:Key="PercentSliderStyle" TargetType="Slider" BasedOn="{StaticResource AppSliderStyle}">
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="100" />
+        <Setter Property="SmallChange" Value="1" />
+        <Setter Property="LargeChange" Value="10" />
+        <Setter Property="StepFrequency" Value="1" />
+        <Setter Property="SnapsTo" Value="StepValues" />
+    </Style>
 
     <!-- Typography scale: Card 14 / Body 13 / Label-Value 13 / Caption 12 -->
     <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
@@ -1045,6 +1117,13 @@
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
         <Setter Property="Margin" Value="0,0,0,8" />
+        <!-- YaHei CJK ink sits ~1 DIP below the line-box centre at 14 px; lift the
+             painted text so headings share the visual centre line of row controls. -->
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <TranslateTransform Y="-1" />
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="SubSectionTitleStyle" TargetType="TextBlock">
@@ -1053,6 +1132,11 @@
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
         <Setter Property="Margin" Value="0,0,0,6" />
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <TranslateTransform Y="-0.5" />
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="SubtleTextStyle" TargetType="TextBlock">
@@ -1073,7 +1157,7 @@
         <Setter Property="Height" Value="8" />
         <Setter Property="CornerRadius" Value="4" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Margin" Value="0,2,8,0" />
+        <Setter Property="Margin" Value="0,0,8,0" />
     </Style>
 
     <Style x:Key="LegendLineStyle" TargetType="Line">
@@ -1082,7 +1166,7 @@
         <Setter Property="Y2" Value="1.25" />
         <Setter Property="StrokeThickness" Value="2.5" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Margin" Value="0,2,6,0" />
+        <Setter Property="Margin" Value="0,0,6,0" />
     </Style>
 
     <Style x:Key="MetricLabelStyle" TargetType="TextBlock">
@@ -1130,6 +1214,22 @@
         <Setter Property="Padding" Value="18,14" />
     </Style>
 
+    <Style x:Key="NoticeBadgeStyle" TargetType="Border">
+        <Setter Property="Width" Value="{StaticResource NoticeBadgeSize}" />
+        <Setter Property="Height" Value="{StaticResource NoticeBadgeSize}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+        <Setter Property="Background" Value="{ThemeResource SystemFillColorCautionBackgroundBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="NoticeIconStyle" TargetType="controls:VectorIcon">
+        <Setter Property="Width" Value="{StaticResource NoticeIconSize}" />
+        <Setter Property="Height" Value="{StaticResource NoticeIconSize}" />
+        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
     <Style x:Key="SectionDividerStyle" TargetType="Border">
         <Setter Property="Height" Value="1" />
         <Setter Property="Margin" Value="0,10" />
@@ -1144,7 +1244,7 @@
     <Style x:Key="CardTitleIconStyle" TargetType="controls:VectorIcon">
         <Setter Property="Width" Value="16" />
         <Setter Property="Height" Value="16" />
-        <Setter Property="Margin" Value="0,1.5,8,0" />
+        <Setter Property="Margin" Value="0,1,8,0" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
     </Style>
@@ -1154,6 +1254,7 @@
     <Style x:Key="ButtonIconStyle" TargetType="controls:VectorIcon">
         <Setter Property="Width" Value="16" />
         <Setter Property="Height" Value="16" />
+        <Setter Property="Margin" Value="0,1.5,6,0" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
     </Style>
@@ -1209,6 +1310,7 @@
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
                         <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                          Margin="0,0,0,2"
                                           HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                                           Content="{TemplateBinding Content}"

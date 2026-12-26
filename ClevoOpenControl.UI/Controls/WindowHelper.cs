@@ -23,18 +23,18 @@ public interface IDialogResult
 /// </summary>
 public static class WindowHelper
 {
-    private const int GwlStyle = -16;
-    private const int GwlExStyle = -20;
+    private const int GwlStyle = WindowsNative.GwlStyle;
+    private const int GwlExStyle = WindowsNative.GwlExStyle;
     private const int GwlHwndParent = -8;
-    private const int WsSysMenu = 0x00080000;
-    private const int WsMaximizeBox = 0x00010000;
-    private const int WsMinimizeBox = 0x00020000;
-    private const int WsCaption = 0x00C00000;
-    private const int WsThickFrame = 0x00040000;
-    private const int WsBorder = 0x00800000;
-    private const int WsPopup = unchecked((int)0x80000000);
-    private const int WsExLayered = 0x00080000;
-    private const uint LwaAlpha = 0x00000002;
+    private const int WsSysMenu = WindowsNative.WsSysMenu;
+    private const int WsMaximizeBox = WindowsNative.WsMaximizeBox;
+    private const int WsMinimizeBox = WindowsNative.WsMinimizeBox;
+    private const int WsCaption = WindowsNative.WsCaption;
+    private const int WsThickFrame = WindowsNative.WsThickFrame;
+    private const int WsBorder = WindowsNative.WsBorder;
+    private const int WsPopup = WindowsNative.WsPopup;
+    private const int WsExLayered = WindowsNative.WsExLayered;
+    private const uint LwaAlpha = WindowsNative.LwaAlpha;
     private const int WmGetMinMaxInfo = 0x0024;
     private const uint WmActivate = 0x0006;
     private const uint WmSize = 0x0005;
@@ -44,27 +44,29 @@ public static class WindowHelper
     private const int SizeMinimized = 1;
     private const int SizeMaximized = 2;
     private const int HtNowhere = 0;
-    private const uint SwpNoMove = 0x0002;
-    private const uint SwpNoSize = 0x0001;
-    private const uint SwpNoZOrder = 0x0004;
-    private const uint SwpNoActivate = 0x0010;
-    private const uint SwpFramechanged = 0x0020;
+    private const uint SwpNoMove = WindowsNative.SwpNoMove;
+    private const uint SwpNoSize = WindowsNative.SwpNoSize;
+    private const uint SwpNoZOrder = WindowsNative.SwpNoZOrder;
+    private const uint SwpNoActivate = WindowsNative.SwpNoActivate;
+    private const uint SwpFramechanged = WindowsNative.SwpFramechanged;
     private const int SwRestore = 9;
-    private const int WsExToolWindow = 0x00000080;
-    private const int WsExAppWindow = 0x00040000;
-    private const uint MonitorDefaultToNearest = 2;
-    private const int DwmwaNcRenderingPolicy = 2;
-    private const int DwmwaTransitionsForcedisabled = 3;
-    private const int DwmwaUseImmersiveDarkMode = 20;
-    private const int DwmwaUseImmersiveDarkModeBefore20H1 = 19;
-    private const int DwmwaWindowCornerPreference = 33;
-    private const int DwmwaBorderColor = 34;
-    private const int DwmNcRenderingDisabled = 1;
-    private const int DwmNcRenderingEnabled = 2;
-    private const int DwmWindowCornerRound = 2;
-    private const int DwmWindowCornerDoNotRound = 1;
-    private const int DwmColorNone = unchecked((int)0xFFFFFFFE);
+    private const int WsExToolWindow = WindowsNative.WsExToolWindow;
+    private const int WsExAppWindow = WindowsNative.WsExAppWindow;
+    private const uint MonitorDefaultToNearest = WindowsNative.MonitorDefaultToNearest;
+    private const int DwmwaNcRenderingPolicy = WindowsNative.DwmwaNcRenderingPolicy;
+    private const int DwmwaTransitionsForcedisabled = WindowsNative.DwmwaTransitionsForcedisabled;
+    private const int DwmwaCloak = WindowsNative.DwmwaCloak;
+    private const int DwmwaUseImmersiveDarkMode = WindowsNative.DwmwaUseImmersiveDarkMode;
+    private const int DwmwaUseImmersiveDarkModeBefore20H1 = WindowsNative.DwmwaUseImmersiveDarkModeBefore20H1;
+    private const int DwmwaWindowCornerPreference = WindowsNative.DwmwaWindowCornerPreference;
+    private const int DwmwaBorderColor = WindowsNative.DwmwaBorderColor;
+    private const int DwmNcRenderingDisabled = WindowsNative.DwmNcRenderingDisabled;
+    private const int DwmNcRenderingEnabled = WindowsNative.DwmNcRenderingEnabled;
+    private const int DwmWindowCornerRound = WindowsNative.DwmWindowCornerRound;
+    private const int DwmWindowCornerDoNotRound = WindowsNative.DwmWindowCornerDoNotRound;
+    private const int DwmColorNone = WindowsNative.DwmColorNone;
     private const double BorderlessRadiusDip = 8;
+    private const int FirstFrameCloakTimeoutMs = 500;
 
     private delegate IntPtr SubclassProc(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam, UIntPtr uIdSubclass, IntPtr dwRefData);
 
@@ -75,6 +77,7 @@ public static class WindowHelper
     private static readonly Dictionary<IntPtr, SubclassProc> Subclasses = new();
     private static readonly Dictionary<IntPtr, IntPtr> OwnerHwnds = new();
     private static readonly HashSet<IntPtr> BorderlessHwnds = new();
+    private static readonly HashSet<IntPtr> CloakedHwnds = new();
     private static readonly HashSet<IntPtr> LayeredHwnds = new();
     private static readonly HashSet<IntPtr> MinimizedHwnds = new();
     private static readonly Dictionary<XamlRoot, WeakReference<Window>> RootMap = new();
@@ -423,6 +426,7 @@ public static class WindowHelper
             MinSizes.Remove(hwnd);
             OwnerHwnds.Remove(hwnd);
             BorderlessHwnds.Remove(hwnd);
+            Uncloak(hwnd);
             LayeredHwnds.Remove(hwnd);
             MinimizedHwnds.Remove(hwnd);
         }
@@ -554,6 +558,7 @@ public static class WindowHelper
         {
             var size = GetSize(window);
             if (size.Width <= 1) return;
+            bool shown = IsShown(window);
             double scale = GetScale(window);
             IntPtr windowHwnd = GetHwnd(window);
             double clientWidth = 0, frameHeight = 0;
@@ -570,11 +575,18 @@ public static class WindowHelper
                 }
             }
             if (root.IsLoaded) root.UpdateLayout();
-            double width = root.ActualWidth > 1 ? root.ActualWidth : clientWidth > 1 ? clientWidth : size.Width;
+            // A hidden window can still report an initial/stale ActualWidth from WinUI's first
+            // layout pass. Measuring wrapped rows at that narrow width inflates the desired
+            // height and clamps the dialog to its maximum height before it is ever shown.
+            double width = shown && root.ActualWidth > 1 ? root.ActualWidth
+                : clientWidth > 1 ? clientWidth : size.Width;
+            if (width <= 1) return;
             root.InvalidateMeasure();
             root.Measure(new Size(width, double.PositiveInfinity));
             double desired = Math.Ceiling(root.DesiredSize.Height);
-            double chrome = root.ActualHeight > 1 ? Math.Max(0, size.Height - root.ActualHeight) : frameHeight;
+            double chrome = shown && root.ActualHeight > 1
+                ? Math.Max(0, size.Height - root.ActualHeight)
+                : frameHeight;
             double workMax = Math.Max(240, GetWorkArea(window).Height - 24);
             double limit = maxHeight > 0 ? Math.Min(maxHeight, workMax) : workMax;
             double lower = Math.Min(Math.Max(0, minHeight), limit);
@@ -666,6 +678,19 @@ public static class WindowHelper
         catch { return new Size(0, 0); }
     }
 
+    /// <summary>Height of the non-client window frame in DIPs (outer window height minus client height).</summary>
+    public static double GetFrameHeight(Window window)
+    {
+        IntPtr hwnd = GetHwnd(window);
+        if (hwnd != IntPtr.Zero && GetWindowRect(hwnd, out var windowRect) && GetClientRect(hwnd, out var clientRect))
+        {
+            double scale = Math.Max(0.01, GetScale(window));
+            int framePx = (windowRect.Bottom - windowRect.Top) - (clientRect.Bottom - clientRect.Top);
+            return Math.Max(0, framePx / scale);
+        }
+        return 0;
+    }
+
     public static void SetPosition(Window window, double x, double y)
     {
         double scale = GetScale(window);
@@ -716,15 +741,29 @@ public static class WindowHelper
         catch { return false; }
     }
 
+    /// <summary>True when any window owned by this process currently has foreground focus.</summary>
+    public static bool IsAppForeground()
+    {
+        try
+        {
+            IntPtr foreground = GetForegroundWindow();
+            if (foreground == IntPtr.Zero) return false;
+            GetWindowThreadProcessId(foreground, out uint pid);
+            return pid == (uint)Environment.ProcessId;
+        }
+        catch { return false; }
+    }
+
     public static bool Show(Window window)
     {
         if (!IsWindowAlive(window)) return false;
+        IntPtr hwnd = GetHwnd(window);
         try
         {
             // Window.Visible can stay stale after AppWindow.Hide; always ask the
             // AppWindow to show, then explicitly bring the window to the foreground.
-            IntPtr hwnd = GetHwnd(window);
             bool borderless = hwnd != IntPtr.Zero && BorderlessHwnds.Contains(hwnd);
+            bool cloaked = hwnd != IntPtr.Zero && !borderless && !IsWindowVisible(hwnd) && CloakFirstFrame(hwnd);
             if (borderless)
             {
                 ApplyDwmChrome(hwnd, false);
@@ -735,6 +774,7 @@ public static class WindowHelper
                 if (!IsWindowVisible(hwnd) || IsIconic(hwnd)) ClearStaleCaptionHover(hwnd);
             }
             window.AppWindow.Show();
+            if (cloaked) ArmUncloakAfterFirstFrame(window, hwnd);
             if (hwnd != IntPtr.Zero) ApplyDwmChrome(hwnd, !borderless);
             window.Activate();
             if (hwnd != IntPtr.Zero)
@@ -745,7 +785,63 @@ public static class WindowHelper
             }
             return true;
         }
-        catch { return false; }
+        catch
+        {
+            Uncloak(hwnd);
+            return false;
+        }
+    }
+
+    private static bool CloakFirstFrame(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero || CloakedHwnds.Contains(hwnd)) return false;
+        if (!TryDwmSet(hwnd, DwmwaCloak, 1)) return false;
+        CloakedHwnds.Add(hwnd);
+        return true;
+    }
+
+    private static void Uncloak(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero || !CloakedHwnds.Remove(hwnd)) return;
+        TryDwmSet(hwnd, DwmwaCloak, 0);
+    }
+
+    /// <summary>
+    /// WinUI 3 presents a new window's DWM surface before XAML's first frame reaches the
+    /// screen, so a dark window can flash white/black empty frames. Cloak the HWND before
+    /// the first show and remove the cloak only after a visible frame has been rendered and
+    /// committed; a short timeout guarantees the window can never remain hidden if no frame
+    /// arrives.
+    /// </summary>
+    private static void ArmUncloakAfterFirstFrame(Window window, IntPtr hwnd)
+    {
+        if (!CloakedHwnds.Contains(hwnd)) return;
+        FrameworkElement? root = window.Content as FrameworkElement;
+        bool committing = false;
+        UiOneShot? timeout = null;
+        timeout = new UiOneShot(TimeSpan.FromMilliseconds(FirstFrameCloakTimeoutMs), () => Finish());
+        void Finish()
+        {
+            timeout?.Stop();
+            window.Closed -= OnClosed;
+            CompositionTarget.Rendered -= OnRendered;
+            Uncloak(hwnd);
+        }
+        void OnClosed(object sender, WindowEventArgs args) => Finish();
+        void OnRendered(object? sender, RenderedEventArgs e)
+        {
+            if (committing || root is { IsLoaded: false } || !IsWindowAlive(window) || !IsWindowVisible(hwnd)) return;
+            committing = true;
+            _ = CommitAndUncloakAsync();
+        }
+        async System.Threading.Tasks.Task CommitAndUncloakAsync()
+        {
+            try { await window.Compositor.RequestCommitAsync(); } catch { }
+            Finish();
+        }
+        window.Closed += OnClosed;
+        CompositionTarget.Rendered += OnRendered;
+        timeout.Start();
     }
 
     /// <summary>
@@ -952,6 +1048,8 @@ public static class WindowHelper
     [DllImport("user32.dll", SetLastError = true)] private static extern bool SetLayeredWindowAttributes(IntPtr hwnd, uint colorKey, byte alpha, uint flags);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static extern IntPtr GetWindowLongPtr(IntPtr hwnd, int index);
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] private static extern IntPtr SetWindowLongPtr(IntPtr hwnd, int index, IntPtr value);
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromPoint(POINT point, uint flags);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
