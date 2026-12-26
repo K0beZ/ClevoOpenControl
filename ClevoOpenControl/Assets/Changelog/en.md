@@ -1,3 +1,16 @@
+## 0.0.8.0
+- Unify all icons in one vector set, fix icon/text, button and OSD alignment, keep the DPMS row on one line, equalize About card heights, and refresh README screenshots.
+- Share timers, telemetry snapshots, storage, ranges, runtime policy and hardware rules; enable Efficiency mode only while hidden or minimized, with LibreHardwareMonitor as a background fallback.
+- Remove duplicate input validation while keeping write verification and rollback.
+- Migrate older profiles on load, update lock keys from key events, and keep the OSD from stealing focus.
+- Fix missing shared theme brushes that could crash the About page during layout.
+- Keep slider thumbs fully opaque in hover, pressed and disabled states so the track never shows through them.
+- Match the retained Lucide GPU, fan and wind line glyphs to Fluent regular ink size and stroke weight.
+- Cloak new windows until their first rendered frame is committed, show only the current version's notes in an auto-sized card inside the changelog window without a scrollbar when the content fits or a footer divider and without re-rendering after display, removing the white/black flash and flicker when dialogs open.
+- Fit the GPU management and dashboard windows to their content to remove stray scrollbars, keep English memory specs on one line, and draw input and ComboBox outlines as single stroked paths so rounded borders keep uniform weight at fractional DPI scaling.
+- Keep the stock WinUI ComboBox popup chain (`Popup > Border PopupBorder > ScrollViewer`) while drawing the closed control with the single-stroke outline; wrapping the popup broke `DropDownContentMinWidth` and collapsed the dropdown.
+- Render the OSD card into a premultiplied bitmap and present it through a per-pixel-alpha `UpdateLayeredWindow` popup so rounded corners stay anti-aliased and the card keeps its correct size at every DPI scale instead of using a 1-bit window region, with opacity and fades applied to the whole layer; the Chinese label now reads `OSD 不透明度` for the 0–100% opacity value.
+
 ## 0.0.7.7
 - Click the display model pill to view EDID details: model, ID, size, manufacture date, resolution, pixel density, gamma, DPMS and input.
 - System information includes Intel ME firmware below EC firmware; memory temperature rows use unique DIMM A1/B1 labels.
