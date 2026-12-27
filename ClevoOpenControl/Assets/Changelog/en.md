@@ -1,3 +1,7 @@
+## 0.0.9.2
+- Share the fan-mode and Fn hotkey action logic between the main window and the background shell, so both use the same actions, notifications and rollback behaviour.
+- Keep the core fan schedule running when the window hands off to the background shell, and trim hidden windows even while software fan control is active.
+
 ## 0.0.9.1
 - Add a lightweight background shell (`ClevoOpenControl.exe --shell`, no WinUI runtime): native tray icon and menu, native OSD, lock-key hook, Fn hotkey actions, background tray telemetry from the core service, Control Center shield guard and update checks.
 - Closing the window to the tray or starting minimized saves the page and window state, switches to the background shell and exits the WinUI process; reopening restores the page, bounds and maximized state. The in-process tray remains as a fallback in safe mode or when the shell cannot start.

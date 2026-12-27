@@ -77,6 +77,7 @@ Local proprietary references (reviewed for protocol compatibility; not redistrib
 | 0.0.8.2 | Portable test and clean scripts with bounded `.tools` caches, toolchain version checks, installer cleanup/shield hardening, third-party notices and earlier UI/ABI fixes |
 | 0.0.9.0 | Resident Rust COC Core Service (`coc-core-service.exe`) over an authenticated per-session pipe with settings, runtime policy, DCHU/PawnIO transports, Fn hotkeys and events, fan telemetry, CPU temperature/power sampling, software fan scheduler and background tray telemetry |
 | 0.0.9.1 | Headless background shell (`--shell`) with native tray/OSD, lock-key hook, Fn hotkey actions and core tray telemetry; UI handoff with saved page/window state |
+| 0.0.9.2 | Shared `FanModeService` and `FnHotkeyActionService` for UI and shell; core fan schedule retained across handoff; working-set trim while cooling is active |
 
 ## Repository groups
 

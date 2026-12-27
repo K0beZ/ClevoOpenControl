@@ -120,6 +120,23 @@ public sealed class FanController : IDisposable
         finally { ReleaseAndNotify(wasActive); }
     }
 
+    /// <summary>
+    /// Adopts a schedule that is already running in the core service after a UI/shell
+    /// handoff, so this process knows the core owns the C1 override and polls its status.
+    /// </summary>
+    public bool AdoptRemoteSchedule()
+    {
+        if (AppEnvironment.IsSafeMode || Volatile.Read(ref _disposed) != 0 || !CoreServiceClient.IsActive) return false;
+        if (!CoreServiceClient.TryGetFanScheduleStatus(out var status) || !status.Active) return false;
+        _remoteActive = true;
+        _remoteUsed = true;
+        ApplyRemoteStatus(status);
+        SyncRemoteHardwareState(status);
+        if (Interlocked.Exchange(ref _remotePolling, 1) == 0)
+            _remoteTimer.Change(TelemetryCadence.FanSchedulerIntervalMs, TelemetryCadence.FanSchedulerIntervalMs);
+        return true;
+    }
+
     private bool TryActivateRemote(IReadOnlyDictionary<int, FanCurve> curves, PowerMode power, bool software, bool enabling)
     {
         if (AppEnvironment.IsSafeMode || Volatile.Read(ref _disposed) != 0 || !_gate.Wait(3000)) return false;
@@ -512,6 +529,23 @@ public sealed class FanController : IDisposable
         if (CoreServiceClient.IsActive && !AppEnvironment.IsSafeMode && (_remoteUsed || _remoteActive))
         {
             bool wasActive = _remoteActive;
+            if (!restoreFirmwareAuto)
+            {
+                // UI/shell handoff: the core service owns the schedule and keeps it running
+                // for the next client; only drop this process's polling handle.
+                AppEnvironment.Log("Core fan schedule retained for handoff");
+                if (_gate.Wait(1500))
+                {
+                    _remoteActive = false;
+                    _remoteUsed = false;
+                    StopRemotePollingLocked();
+                    _gate.Release();
+                }
+                _timer.Dispose();
+                _remoteTimer.Dispose();
+                if (wasActive) NotifyActiveChanged();
+                return;
+            }
             if (!_gate.Wait(1500))
             {
                 AppEnvironment.Log("Core fan schedule disposal: stop gate timeout");
@@ -520,7 +554,7 @@ public sealed class FanController : IDisposable
             {
                 try
                 {
-                    if (!CoreServiceClient.TryStopFanSchedule(restoreFirmwareAuto, out bool released, out string error))
+                    if (!CoreServiceClient.TryStopFanSchedule(true, out bool released, out string error))
                         AppEnvironment.Log("Core fan schedule disposal failed: " + error);
                     else if (!released)
                     {
@@ -530,7 +564,7 @@ public sealed class FanController : IDisposable
                     else if (restoreFirmwareAuto)
                         _hardware.ReleaseCoreScheduleState();
                     _remoteActive = false;
-                    _remoteUsed = !released && restoreFirmwareAuto;
+                    _remoteUsed = !released;
                     StopRemotePollingLocked();
                     CurrentDuty = -1;
                 }

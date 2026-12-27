@@ -14,7 +14,7 @@ actions while no WinUI window is open. `ClevoOpenControl.exe` serves both client
 | Process | Binary | Responsibilities |
 |---|---|---|
 | UI process | `ClevoOpenControl.exe` (WinUI 3) | Windows, pages, OSD, tray, foreground telemetry, Fn hotkey actions and UI-side dialogs while its window is open. Starts or attaches the core service, subscribes to its event stream, keeps a reconnect watchdog and asks it to shut down on exit. Closing to the tray or starting minimized saves the page and window state, hands off to the background shell and exits the WinUI process. |
-| Background shell | `ClevoOpenControl.exe --shell` (headless, no WinUI) | Native tray icon and menu, GDI+ OSD, lock-key hook, Fn hotkey actions, `tray.status` polling from the core service, Control Center shield guard, update checks and suspend/resume fan restore. Exits when the UI reports ready. |
+| Background shell | `ClevoOpenControl.exe --shell` (headless, no WinUI) | Native tray icon and menu, GDI+ OSD, lock-key hook, Fn hotkey actions, `tray.status` polling from the core service, Control Center shield guard, update checks and suspend/resume fan restore. Reuses the shared managed action policy and the core fan scheduler; exits when the UI reports ready. |
 | Core process | `coc-core-service.exe` (Rust, COC Core Service) | Authenticated per-session named pipe, settings store, runtime policy evaluation, serialized DCHU/PawnIO access, fan telemetry, CPU temperature and RAPL power sampling, the software fan scheduler (`fan.schedule.*`), background tray telemetry (`tray.status`), system events and the Fn hotkey listener with a shared event stream. |
 
 The pipe uses UTF-8 lines (`<operation>\t<fields...>`) with base64-encoded fields. After
@@ -33,11 +33,14 @@ shutdown and idle exit release any active fan override.
 
 When the WinUI window closes to the tray, it saves the page and window state, starts the
 background shell and exits without stopping the core service; reopening starts a fresh UI
-process, restores the state, and the shell exits when the UI reports ready. If the shell cannot
-start, the UI keeps its in-process tray fallback. The UI reconnects if the pipe drops and can
-attach to a service left running by a previous UI process; an explicit exit sends `shutdown`,
-while a dropped client leaves the service alive until its five-minute idle timeout (the fan
-schedule keeps running).
+process, restores the state, and the shell exits when the UI reports ready. The UI and shell
+share `FanModeService` and `FnHotkeyActionService` so both run the same actions, notifications
+and rollback behaviour; the core-hosted fan schedule is retained across the handoff. Hidden
+windows trim their working set even while software fan control is active, and if the shell
+cannot start the UI keeps its in-process tray fallback and trims immediately. The UI reconnects
+if the pipe drops and can attach to a service left running by a previous UI process; an explicit
+exit sends `shutdown`, while a dropped client leaves the service alive until its five-minute
+idle timeout (the fan schedule keeps running).
 
 ## Bundled payloads
 
