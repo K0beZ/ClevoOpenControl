@@ -41,6 +41,7 @@ internal static class WinUiRegressionTests
         TelemetryDetailsAndDisplayInfoAreWired();
         AdditionalControlContracts();
         IconAssetsUseFluentOutlines();
+        IconSvgSupport();
         IconsAndTimersShareOnePipeline();
         SharedRangesAndLayoutAreCentralized();
     }
@@ -1257,6 +1258,33 @@ internal static class WinUiRegressionTests
             "Installer must clean the temporary logon marker and remove installation markers on uninstall.");
     }
 
+    private static void IconSvgSupport()
+    {
+        string vector = Read("ClevoOpenControl.UI", "Controls", "VectorIcon.cs");
+        string vectorData = Read("ClevoOpenControl.UI", "Controls", "VectorIconData.cs");
+        string appProject = Read("ClevoOpenControl", "ClevoOpenControl.csproj");
+        string setupProject = Read("ClevoOpenControl.SetupHelper", "ClevoOpenControl.SetupHelper.csproj");
+        Check(vector.Contains("using Microsoft.UI.Xaml.Media.Imaging;", StringComparison.Ordinal) &&
+              vector.Contains("SvgSourceProperty", StringComparison.Ordinal) &&
+              vector.Contains("new SvgImageSource()", StringComparison.Ordinal) &&
+              vector.Contains("svg.OpenFailed += OnSvgOpenFailed;", StringComparison.Ordinal) &&
+              vector.Contains("svg.UriSource = uri;", StringComparison.Ordinal) &&
+              vector.Contains("_svgImage.Source = svg;", StringComparison.Ordinal) &&
+              vector.Contains("_svgImage.Source = null;", StringComparison.Ordinal) &&
+              vector.Contains("ResolveSvgUri", StringComparison.Ordinal) &&
+              vector.Contains("Visibility.Collapsed", StringComparison.Ordinal) &&
+              vector.Contains("glyph.IsSvg", StringComparison.Ordinal) &&
+              vectorData.Contains("string? SvgSource = null", StringComparison.Ordinal) &&
+              vectorData.Contains("internal static IconGlyph Svg(string source)", StringComparison.Ordinal) &&
+              vectorData.Contains("internal bool IsSvg", StringComparison.Ordinal),
+            "Colored SVG icons must use Microsoft's SvgImageSource path with OpenFailed handling, foreground isolation and a path-glyph fallback.");
+        Check(appProject.Contains("..\\ClevoOpenControl.UI\\Assets\\Icons\\*.svg", StringComparison.Ordinal) &&
+              appProject.Contains("Link=\"Assets\\Icons\\%(Filename)%(Extension)\"", StringComparison.Ordinal) &&
+              setupProject.Contains("..\\ClevoOpenControl.UI\\Assets\\Icons\\*.svg", StringComparison.Ordinal) &&
+              setupProject.Contains("Link=\"Assets\\Icons\\%(Filename)%(Extension)\"", StringComparison.Ordinal),
+            "SVG icon assets must ship with both the main app and Setup Helper payloads.");
+    }
+
     private static void IconAssetsUseFluentOutlines()
     {
         string vector = Read("ClevoOpenControl.UI", "Controls", "VectorIcon.cs");
@@ -1276,7 +1304,7 @@ internal static class WinUiRegressionTests
         Check(parser.Contains("FillRule.Nonzero", StringComparison.Ordinal) &&
               parser.Contains("PathGeometry", StringComparison.Ordinal) &&
               parser.Contains("GeometryGroup", StringComparison.Ordinal) &&
-              vector.Contains("IconPathParser.Parse(glyph.Data, nonzero: glyph.Filled)", StringComparison.Ordinal) &&
+              vector.Contains("IconPathParser.Parse(glyphInfo.Data, nonzero: glyphInfo.Filled)", StringComparison.Ordinal) &&
               vector.Contains("Viewbox", StringComparison.Ordinal) &&
               vector.Contains("_path.Width = _canvas.Width = size;", StringComparison.Ordinal) &&
               !FileExists("ClevoOpenControl.UI", "Controls", "FluentIcon.cs") &&
@@ -1288,7 +1316,7 @@ internal static class WinUiRegressionTests
             Check(vectorData.Contains($"VectorIconKind.{kind} => IconGlyph.Stroke(", StringComparison.Ordinal),
                 $"VectorIcon.{kind} must keep its stroke glyph because Fluent has no matching shape.");
         Check(vector.Contains("_path.StrokeThickness = 1.5;", StringComparison.Ordinal) &&
-              vector.Contains("double strokePad = glyph.Filled ? 0 : 0.75;", StringComparison.Ordinal) &&
+              vector.Contains("Filled ? 0 : 0.75;", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.Gpu => IconGlyph.Stroke(\"M 3 16.5 H 19.2", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.Fan => IconGlyph.Stroke(\"M 10.944 15.941 A 5.474", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.Wind => IconGlyph.Stroke(\"M 12.72 18.84 A 1.8", StringComparison.Ordinal),
