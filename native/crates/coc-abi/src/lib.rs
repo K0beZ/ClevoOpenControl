@@ -1629,7 +1629,9 @@ pub unsafe extern "C" fn coc_legacy_fan_decode(
     {
         return 0;
     }
-    let bytes = slice::from_raw_parts(payload, length as usize);
+    let Some(bytes) = packet_slice(payload, length) else {
+        return 0;
+    };
     let Some(decoded) = legacy_fan::decode_legacy_fan_curves(bytes) else {
         return 0;
     };
@@ -3150,6 +3152,19 @@ mod tests {
         );
         assert_eq!(present, [1, 0, 0]);
         assert_eq!(temps[0..4], [40, 60, 80, 100]);
+        assert_eq!(
+            unsafe {
+                coc_legacy_fan_decode(
+                    reply.as_ptr(),
+                    1_000_000,
+                    temps.as_mut_ptr(),
+                    raw.as_mut_ptr(),
+                    present.as_mut_ptr(),
+                )
+            },
+            0,
+            "oversized caller lengths must be rejected before building a slice"
+        );
 
         let mut duties = [0u8; 12];
         let base = [50u8, 60, 70, 100];

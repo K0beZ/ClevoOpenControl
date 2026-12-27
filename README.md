@@ -350,9 +350,16 @@ toolchain already available, rebuild the installer with:
 Run the offline checks, without starting the app:
 
 ```powershell
-.\.tools\dotnet\dotnet.exe build ClevoOpenControl.slnx -c Release
-.\.tools\dotnet\dotnet.exe .\ClevoOpenControl.Tests\bin\Release\net11.0-windows\ClevoOpenControl.Tests.dll
+.\scripts\test.ps1
 ```
+
+Remove build outputs and stale package versions while keeping the toolchains and current dependencies:
+
+```powershell
+.\scripts\clean.ps1
+```
+
+Pass `-All` to drop the offline NuGet and Cargo caches completely; the next restore then needs network access.
 
 To preview the UI locally, use the `publish\app` output from `scripts\build.ps1` (a solution build alone does not publish it):
 
@@ -402,7 +409,7 @@ The complete upstream review list, attribution timeline, Control Center 3.0 refe
 
 ## Third-party components and binaries
 
-Full license texts are in [NOTICE.md](NOTICE.md).
+License summaries, attribution and the full license texts available in this repository are in [NOTICE.md](NOTICE.md); bundled third-party files retain their own license files.
 
 | Component | Version | License | Use |
 |---|---|---|---|

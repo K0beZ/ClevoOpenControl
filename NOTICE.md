@@ -29,6 +29,11 @@ The following third-party components are used or bundled:
   License 2.0. Used unmodified as a NuGet dependency for fallback CPU, GPU, memory, motherboard and storage sensors.
   Source is available at the upstream repository. It loads vendor libraries supplied by the installed GPU driver (`nvapi64.dll`/`nvml.dll`,
   `atiadlxx.dll`, `ControlLib.dll`); those libraries are not bundled.
+- **LibreHardwareMonitorLib transitive dependencies** — unmodified NuGet packages shipped beside the app:
+  - **[BlackSharp.Core](https://www.nuget.org/packages/BlackSharp.Core/1.0.7)** 1.0.7 — Mozilla Public License 2.0.
+  - **[DiskInfoToolkit](https://www.nuget.org/packages/DiskInfoToolkit/1.1.2)** 1.1.2 — Mozilla Public License 2.0.
+  - **[RAMSPDToolkit-NDD](https://www.nuget.org/packages/RAMSPDToolkit-NDD/1.4.2)** 1.4.2 — Mozilla Public License 2.0.
+  - **[HidSharp](https://www.nuget.org/packages/HidSharp/2.6.4)** 2.6.4 — Apache License 2.0, Copyright 2010–2025 James F. Bellinger.
 - **[FluentSetup](https://github.com/TIANLI0/FluentSetup)** 1.6.1 — MIT License. Used to build the installer.
 - **[Rust](https://www.rust-lang.org/)** — MIT / Apache-2.0 licenses. Portable compiler toolchain used to build
   `coc_native.dll`; the toolchain itself is not redistributed.

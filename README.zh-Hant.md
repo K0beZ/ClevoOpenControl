@@ -263,9 +263,16 @@ scripts\                      環境與建置腳本
 執行離線回歸測試，無須啟動主程式：
 
 ```powershell
-.\.tools\dotnet\dotnet.exe build ClevoOpenControl.slnx -c Release
-.\.tools\dotnet\dotnet.exe .\ClevoOpenControl.Tests\bin\Release\net11.0-windows\ClevoOpenControl.Tests.dll
+.\scripts\test.ps1
 ```
+
+清理建置產物與舊版本套件快取，保留工具鏈與目前相依套件：
+
+```powershell
+.\scripts\clean.ps1
+```
+
+加上 `-All` 會一併移除離線 NuGet 與 Cargo 快取，下次還原需要網路連線。
 
 本機預覽使用 `scripts\build.ps1` 產生的 `publish\app` 目錄；僅編譯解決方案不會產生該發佈目錄：
 
@@ -307,7 +314,7 @@ scripts\                      環境與建置腳本
 
 ## 第三方元件與二進位檔案聲明
 
-完整授權文字見 [NOTICE.md](NOTICE.md)。
+授權摘要、歸屬說明以及倉庫內可提供的完整授權文字見 [NOTICE.md](NOTICE.md)；隨附的第三方檔案保留其各自授權檔案。
 
 | 元件 | 版本 | 授權 | 用途 |
 |---|---|---|---|

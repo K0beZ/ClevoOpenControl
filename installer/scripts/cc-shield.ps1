@@ -15,7 +15,7 @@ $processNames = @(
     "BatteryPackUtility", "EnergySave", "FnKey", "LaunchFnkey", "COUWP", "Flexikey",
     "CPUOC_BG", "GPUOverclocking", "perkeyhook", "CClnk", "ControlCenter"
 )
-$needles = @("ControlCenter", "Clevo", "CC30", "CC40", "FnKey", "LaunchFnkey", "FanSpeedSetting", "LedKeyboardSetting", "EnergySave", "BatteryPackUtility", "Flexikey")
+$needles = @("ControlCenter", "Control Center", "CC30", "CC40", "FnKey", "LaunchFnkey", "FanSpeedSetting", "LedKeyboardSetting", "EnergySave", "BatteryPackUtility", "Flexikey")
 
 foreach ($name in $processNames) {
     Get-Process -Name $name -ErrorAction SilentlyContinue | ForEach-Object {
@@ -35,7 +35,9 @@ foreach ($path in @(
     foreach ($valueName in $key.GetValueNames()) {
         $value = [string]$key.GetValue($valueName)
         if ($valueName -eq "ClevoOpenControl" -or $value -like "*ClevoOpenControl*") { continue }
-        if ($needles | Where-Object { $valueName -like "*$_*" -or $value -like "*$_*" }) {
+        $clevoControlEntry = ($value -match '(?i)\bClevo\b') -and
+            ($value -match '(?i)ControlCenter|Control Center|CC40|CC30|FnKey|FanSpeed|EnergySave|BatteryPack|Flexikey|COUWP|CPUOC')
+        if ($clevoControlEntry -or ($needles | Where-Object { $valueName -like "*$_*" -or $value -like "*$_*" })) {
             if ($PSCmdlet.ShouldProcess("$path\$valueName", "Remove Run value")) {
                 Remove-ItemProperty -Path $path -Name $valueName -ErrorAction SilentlyContinue
                 Write-Host "Removed Run value $valueName"
@@ -45,7 +47,13 @@ foreach ($path in @(
 }
 
 Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object {
-    $_.TaskName -match "Clevo|ControlCenter|CC30|CC40|FnKey" -and $_.TaskName -notmatch "ClevoOpenControl"
+    $task = $_
+    if ($task.TaskName -match "ClevoOpenControl") { return $false }
+    $actions = @($task.Actions | ForEach-Object { "$($_.Execute) $($_.Arguments)" }) -join " "
+    if ("$($task.TaskName) $actions" -match "ClevoOpenControl") { return $false }
+    ($task.TaskName -match "ControlCenter|CC30|CC40|FnKey") -or
+    (($task.TaskName -match "Clevo") -and
+        ($actions -match '(?i)ControlCenter|Control Center|CC40|CC30|FnKey|FanSpeed|EnergySave|BatteryPack|Flexikey|COUWP|CPUOC'))
 } | ForEach-Object {
     if ($PSCmdlet.ShouldProcess($_.TaskName, "Disable scheduled task")) {
         try { Disable-ScheduledTask -TaskName $_.TaskName -TaskPath $_.TaskPath -ErrorAction Stop | Out-Null; Write-Host "Disabled task $($_.TaskName)" }

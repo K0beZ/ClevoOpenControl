@@ -25,13 +25,16 @@ From the repository root:
 .\scripts\setup-env.ps1 -Build -Installer
 ```
 
-This downloads the portable .NET 11 SDK and FluentSetup CLI into `.tools\`, publishes the app and setup helper into
-`publish\app`, copies the driver payloads and creates `installer\dist\ClevoOpenControl-<version>-Setup.exe`.
+This downloads the portable .NET 11 SDK, Rust toolchain, GNU binutils and FluentSetup CLI into `.tools\`, publishes
+the app and setup helper into `publish\app`, copies the driver payloads and creates
+`installer\dist\ClevoOpenControl-<version>-Setup.exe`.
 `scripts\build.ps1 -Installer` runs `setup-env.ps1` automatically when the toolchain is missing. Nothing is installed
 system-wide. Installer builds use a fresh temporary staging folder; `publish\app` is an incrementally refreshed
 local-run mirror and is not swept, so keep stale files out of it when testing preview builds.
 
-To refresh the driver payload from local OEM packages, run `scripts\fetch-deps.ps1`.
+To refresh the driver payload from local OEM packages, run `scripts\fetch-deps.ps1`. Its driver source paths default
+to the maintainer's local package locations; pass `-AcpiBridgeSource`, `-AcpiBridgeLegacySource` and `-DchuSource`
+to point at local OEM files. Missing sources are skipped with a warning; PawnIO is downloaded and SHA-256 verified.
 
 The app and setup helper are published self-contained with the .NET 11 runtime, so setup does not require or download
 a separate .NET runtime. The setup helper (`afterInstall`) runs on both first install and updates to verify the
@@ -42,9 +45,10 @@ For unattended installation, run `Setup.exe /quiet` or `/silent` from an elevate
 run without UI: `PawnIO_setup.exe -install -silent`, `pnputil.exe /add-driver ... /install`, `sc.exe start`, and
 `ClevoOpenControl.SetupHelper.exe --silent`.
 
-Before driver setup, `ClevoOpenControl.SetupHelper.exe --check-acpi` requires at least one present
-`ACPI\CLV0001` or `ACPI\CLV0002` device. An unbound device qualifies; a stale registry entry does not.
-No matching device or a failed query stops installation before driver changes. The check itself writes
+Before driver setup, `ClevoOpenControl.SetupHelper.exe --check-acpi` requires a recognized Clevo platform: a present
+`ACPI\CLV0001` or `ACPI\CLV0002` device (an unbound device qualifies; a stale registry entry does not), the legacy
+`CLEVO_GET` WMI interface, or the Clevo PCI subsystem vendor ID (`0x1558`) when no bridge device exists.
+No recognized platform or a failed query stops installation before driver changes. The check itself writes
 no logs or user data. Both original driver packages ship unchanged, regardless of the machine used to build COC.
 
 ## Installer actions

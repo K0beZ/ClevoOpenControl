@@ -263,9 +263,16 @@ scripts\                      环境与构建脚本
 运行离线回归测试，无需启动主程序：
 
 ```powershell
-.\.tools\dotnet\dotnet.exe build ClevoOpenControl.slnx -c Release
-.\.tools\dotnet\dotnet.exe .\ClevoOpenControl.Tests\bin\Release\net11.0-windows\ClevoOpenControl.Tests.dll
+.\scripts\test.ps1
 ```
+
+清理构建产物和旧版本依赖缓存，保留工具链与当前依赖：
+
+```powershell
+.\scripts\clean.ps1
+```
+
+加 `-All` 会一并删除离线 NuGet 与 Cargo 缓存，下次还原需要联网。
 
 本地预览使用 `scripts\build.ps1` 生成的 `publish\app` 目录；仅编译解决方案不会生成该发布目录：
 
@@ -307,7 +314,7 @@ scripts\                      环境与构建脚本
 
 ## 第三方组件与二进制声明
 
-完整许可文本见 [NOTICE.md](NOTICE.md)。
+许可摘要、归属说明以及仓库内可提供的完整许可文本见 [NOTICE.md](NOTICE.md)；随附的第三方文件保留其各自许可文件。
 
 | 组件 | 版本 | 许可证 | 用途 |
 |---|---|---|---|

@@ -46,13 +46,60 @@ Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object 
 }
 
 # 2. Uninstall classic installer/MSI entries for Control Center.
+function Test-ReparsePointPath([string]$path) {
+    try {
+        if (-not (Test-Path -LiteralPath $path)) { return $false }
+        $item = Get-Item -LiteralPath $path -Force -ErrorAction Stop
+        return (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0)
+    } catch { return $true }
+}
+
+function Test-TreeHasReparsePoint([string]$root) {
+    $stack = New-Object System.Collections.Generic.Stack[string]
+    $stack.Push($root)
+    while ($stack.Count -gt 0) {
+        $current = $stack.Pop()
+        try { $item = Get-Item -LiteralPath $current -Force -ErrorAction Stop } catch { return $true }
+        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { return $true }
+        if ($item.PSIsContainer) {
+            try {
+                foreach ($child in Get-ChildItem -LiteralPath $current -Force -ErrorAction Stop) {
+                    if (($child.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { return $true }
+                    if ($child.PSIsContainer) { $stack.Push($child.FullName) }
+                }
+            } catch { return $true }
+        }
+    }
+    return $false
+}
+
+function Get-SafeCcInstallDirectory([string]$location) {
+    if ([string]::IsNullOrWhiteSpace($location)) { return $null }
+    try { $full = [IO.Path]::GetFullPath($location).TrimEnd('\') } catch { return $null }
+    if ([string]::IsNullOrEmpty($full)) { return $null }
+    $pathRoot = [IO.Path]::GetPathRoot($full)
+    if (-not $pathRoot -or $full.Length -le $pathRoot.TrimEnd('\').Length) { return $null }
+    $allowedRoots = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramData) |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+        ForEach-Object { [IO.Path]::GetFullPath($_).TrimEnd('\') }
+    $allowed = $false
+    foreach ($allowedRoot in $allowedRoots) {
+        if ($full.StartsWith($allowedRoot + '\', [StringComparison]::OrdinalIgnoreCase)) { $allowed = $true; break }
+    }
+    if (-not $allowed) { return $null }
+    if (Test-TreeHasReparsePoint $full) { return $null }
+    return $full
+}
+
 $uninstallRoots = @(
     "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
     "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall",
     "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"
 )
 $ccDirs = New-Object System.Collections.Generic.HashSet[string] ([StringComparer]::OrdinalIgnoreCase)
-[void]$ccDirs.Add("C:\Program Files (x86)\ControlCenter")
+$legacyCcDir = if (${env:ProgramFiles(x86)}) { Join-Path ${env:ProgramFiles(x86)} "ControlCenter" } else { $null }
+$safeLegacy = Get-SafeCcInstallDirectory $legacyCcDir
+if ($safeLegacy -and (Test-Path -LiteralPath $safeLegacy)) { [void]$ccDirs.Add($safeLegacy) }
 
 foreach ($root in $uninstallRoots) {
     if (-not (Test-Path $root)) { continue }
@@ -67,7 +114,11 @@ foreach ($root in $uninstallRoots) {
         if (-not $isCc) { return }
 
         $location = [string]$item.InstallLocation
-        if ($location -and (Test-Path $location)) { [void]$ccDirs.Add($location.TrimEnd('\')) }
+        if ($location) {
+            $safeLocation = Get-SafeCcInstallDirectory $location
+            if ($safeLocation -and (Test-Path -LiteralPath $safeLocation)) { [void]$ccDirs.Add($safeLocation) }
+            elseif (-not $safeLocation) { Write-Warning "Skipping unexpected Control Center install folder: $location" }
+        }
 
         if (-not $PSCmdlet.ShouldProcess($display, "Uninstall classic Control Center package")) { return }
         $keyName = $_.PSChildName
@@ -76,13 +127,13 @@ foreach ($root in $uninstallRoots) {
         $uninstall = [string]$item.UninstallString
         if ($quiet) {
             & cmd.exe /c $quiet | Out-Null
-        } elseif ($uninstall -match 'msiexec') {
-            $args = $uninstall -replace '(?i)/I(?=\s|$)', '/X'
-            if ($args -notmatch '(?i)/q') { $args += ' /qn' }
-            if ($args -notmatch '(?i)/norestart') { $args += ' /norestart' }
-            & cmd.exe /c "$args" | Out-Null
         } elseif ($productCode) {
             & msiexec.exe /x $productCode /qn /norestart | Out-Null
+        } elseif ($uninstall -match 'msiexec') {
+            $msiArgs = $uninstall -replace '(?i)/I(?=\s|"|\{|$)', '/X'
+            if ($msiArgs -notmatch '(?i)/q') { $msiArgs += ' /qn' }
+            if ($msiArgs -notmatch '(?i)/norestart') { $msiArgs += ' /norestart' }
+            & cmd.exe /c "$msiArgs" | Out-Null
         } elseif ($uninstall) {
             & cmd.exe /c $uninstall | Out-Null
         }
@@ -103,26 +154,32 @@ Get-CimInstance Win32_Service -ErrorAction SilentlyContinue | Where-Object {
 
 # 4. Remove leftover installation folders with retries after services are released.
 foreach ($dir in $ccDirs) {
-    if (-not (Test-Path $dir)) { continue }
-    if (-not $PSCmdlet.ShouldProcess($dir, "Remove folder")) { continue }
+    $safeDir = Get-SafeCcInstallDirectory $dir
+    if (-not $safeDir -or -not (Test-Path -LiteralPath $safeDir)) { continue }
+    if (-not $PSCmdlet.ShouldProcess($safeDir, "Remove folder")) { continue }
     for ($attempt = 1; $attempt -le 4; $attempt++) {
         try {
-            Remove-Item $dir -Recurse -Force -ErrorAction Stop
-            Write-Host "Removed $dir"
+            Remove-Item -LiteralPath $safeDir -Recurse -Force -ErrorAction Stop
+            Write-Host "Removed $safeDir"
             break
         } catch {
-            if ($attempt -eq 4) { Write-Warning "Remove ${dir}: $($_.Exception.Message)" }
+            if ($attempt -eq 4) { Write-Warning "Remove ${safeDir}: $($_.Exception.Message)" }
             else { Start-Sleep -Milliseconds 500 }
         }
     }
 }
 
 # 5. Remove unsupported Flexikey / CPU OC / GPU OC configurations.
-foreach ($file in @("profile_Flexikey.xml", "profile_CPUOC.xml", "profile_GPUOC.xml", "profile_CPU_OC.xml", "profile_GPU_OC.xml")) {
-    $p = Join-Path "C:\ComboKey" $file
-    if ((Test-Path $p) -and $PSCmdlet.ShouldProcess($p, "Remove unsupported profile")) {
-        Remove-Item $p -Force -ErrorAction SilentlyContinue
-        Write-Host "Removed $p"
+$comboKeyDir = "C:\ComboKey"
+$comboKeySafe = (Test-Path -LiteralPath $comboKeyDir -PathType Container) -and -not (Test-ReparsePointPath $comboKeyDir)
+if ($comboKeySafe) {
+    foreach ($file in @("profile_Flexikey.xml", "profile_CPUOC.xml", "profile_GPUOC.xml", "profile_CPU_OC.xml", "profile_GPU_OC.xml")) {
+        $p = Join-Path $comboKeyDir $file
+        if (-not (Test-Path -LiteralPath $p -PathType Leaf) -or (Test-ReparsePointPath $p)) { continue }
+        if ($PSCmdlet.ShouldProcess($p, "Remove unsupported profile")) {
+            Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue
+            Write-Host "Removed $p"
+        }
     }
 }
 foreach ($sub in @(

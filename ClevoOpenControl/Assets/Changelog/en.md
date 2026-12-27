@@ -1,3 +1,8 @@
+## 0.0.8.2
+- Add portable `scripts\test.ps1` and `scripts\clean.ps1` helpers: keep `.tools` caches bounded, verify FluentSetup and Rust toolchain versions, prune stale package versions and stop build servers after use.
+- Fix earlier UI and tooling issues found during the split review: Cooling capability gating and stale page state, duplicate page event subscriptions, disposed OSD updates, Control Center cleanup/shield script safety, legacy fan ABI bounds and third-party notices.
+- Harden the Control Center uninstall path with product-code MSI removal and reparse-point-safe cleanup, guard portable build/setup cleanup against link traversal, and keep fan-curve normalization within 0–100 °C for oversized inputs.
+
 ## 0.0.8.1
 - Add SVG icon rendering support through Microsoft's `SvgImageSource`, so official Fluent color SVG assets can keep their original colors while monochrome path glyphs and OSD icons remain unchanged.
 - Use bundled Source Han Sans 2.005R (China and Taiwan variable subsets) as the UI typeface, switch to the Taiwan-first stack for Traditional Chinese, derive optical text centring from the font's vertical metrics instead of per-control offsets, recalibrate emphasis weight, and show the font notice with its license in the app.
