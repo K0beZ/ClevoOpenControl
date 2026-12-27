@@ -15,13 +15,13 @@ public static class OsdGlyphs
 {
     public const VectorIconKind PowerMode = VectorIconKind.Power;
     public const VectorIconKind FanMode = VectorIconKind.PulseSquare;
-    public const VectorIconKind FanOffset = VectorIconKind.Sliders;
+    public const VectorIconKind FanOffset = VectorIconKind.OsdSliders;
     public const VectorIconKind Lighting = VectorIconKind.Color;
     public const VectorIconKind Info = VectorIconKind.Info;
     public const VectorIconKind Airplane = VectorIconKind.Airplane;
     public const VectorIconKind Touchpad = VectorIconKind.Touchpad;
     public const VectorIconKind Camera = VectorIconKind.Camera;
-    public const VectorIconKind Lock = VectorIconKind.Lock;
+    public const VectorIconKind Lock = VectorIconKind.OsdLock;
     public const VectorIconKind Brightness = VectorIconKind.Brightness;
     public const VectorIconKind CapsLock = VectorIconKind.OsdCaps;
     public const VectorIconKind NumLock = VectorIconKind.OsdNum;

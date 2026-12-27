@@ -1,3 +1,7 @@
+## 0.0.8.1
+- Add SVG icon support using Microsoft's `SvgImageSource` path so official Fluent color SVG assets can be shown in their original colors; monochrome path glyphs and OSD overlay icons stay unchanged.
+- Replace the selected UI icons with official Fluent color SVGs.
+
 ## 0.0.8.0
 - Unify all icons in one vector set, fix icon/text, button and OSD alignment, keep the DPMS row on one line, equalize About card heights, and refresh README screenshots.
 - Share timers, telemetry snapshots, storage, ranges, runtime policy and hardware rules; enable Efficiency mode only while hidden or minimized, with LibreHardwareMonitor as a background fallback.

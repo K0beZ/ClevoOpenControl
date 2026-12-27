@@ -100,6 +100,8 @@ public enum VectorIconKind
     Brightness,
     Touchpad,
     OsdCaps,
+    OsdSliders,
+    OsdLock,
     OsdNum,
     OsdScroll,
     Slash,

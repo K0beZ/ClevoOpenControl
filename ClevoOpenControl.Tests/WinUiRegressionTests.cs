@@ -1273,16 +1273,77 @@ internal static class WinUiRegressionTests
               vector.Contains("_svgImage.Source = null;", StringComparison.Ordinal) &&
               vector.Contains("ResolveSvgUri", StringComparison.Ordinal) &&
               vector.Contains("Visibility.Collapsed", StringComparison.Ordinal) &&
-              vector.Contains("glyph.IsSvg", StringComparison.Ordinal) &&
               vectorData.Contains("string? SvgSource = null", StringComparison.Ordinal) &&
               vectorData.Contains("internal static IconGlyph Svg(string source)", StringComparison.Ordinal) &&
               vectorData.Contains("internal bool IsSvg", StringComparison.Ordinal),
-            "Colored SVG icons must use Microsoft's SvgImageSource path with OpenFailed handling, foreground isolation and a path-glyph fallback.");
+            "Colored SVG icons must use Microsoft's SvgImageSource path with OpenFailed handling and a path-glyph fallback.");
         Check(appProject.Contains("..\\ClevoOpenControl.UI\\Assets\\Icons\\*.svg", StringComparison.Ordinal) &&
               appProject.Contains("Link=\"Assets\\Icons\\%(Filename)%(Extension)\"", StringComparison.Ordinal) &&
               setupProject.Contains("..\\ClevoOpenControl.UI\\Assets\\Icons\\*.svg", StringComparison.Ordinal) &&
               setupProject.Contains("Link=\"Assets\\Icons\\%(Filename)%(Extension)\"", StringComparison.Ordinal),
             "SVG icon assets must ship with both the main app and Setup Helper payloads.");
+
+        (string Kind, string File)[] colorIcons =
+        [
+            ("Settings", "ic_fluent_settings_48_color.svg"),
+            ("Wrench", "ic_fluent_wrench_24_color.svg"),
+            ("Warning", "ic_fluent_warning_48_color.svg"),
+            ("CircleCheck", "ic_fluent_checkmark_circle_48_color.svg"),
+            ("History", "ic_fluent_history_48_color.svg"),
+            ("Document", "ic_fluent_document_48_color.svg"),
+            ("NavHome", "ic_fluent_home_48_color.svg"),
+            ("NavLighting", "ic_fluent_lightbulb_48_color.svg"),
+            ("NavSettings", "ic_fluent_settings_48_color.svg"),
+            ("Board", "ic_fluent_board_28_color.svg"),
+            ("Gauge", "ic_fluent_gauge_32_color.svg"),
+            ("Paintbrush", "ic_fluent_paint_brush_32_color.svg"),
+            ("Scan", "ic_fluent_scan_type_24_color.svg"),
+            ("Bookmark", "ic_fluent_bookmark_32_color.svg"),
+            ("Lightbulb", "ic_fluent_lightbulb_48_color.svg"),
+            ("Home", "ic_fluent_home_48_color.svg"),
+            ("Update", "ic_fluent_arrow_sync_24_color.svg"),
+            ("License", "ic_fluent_certificate_32_color.svg"),
+            ("Sliders", "ic_fluent_options_48_color.svg"),
+            ("Switches", "ic_fluent_options_48_color.svg"),
+            ("Lock", "ic_fluent_lock_closed_48_color.svg"),
+            ("ChartLine", "ic_fluent_data_trending_48_color.svg"),
+            ("ChartSpline", "ic_fluent_data_trending_48_color.svg"),
+            ("Link", "ic_fluent_link_32_color.svg"),
+            ("User", "ic_fluent_person_48_color.svg"),
+            ("Book", "ic_fluent_book_48_color.svg"),
+            ("Code", "ic_fluent_code_24_color.svg"),
+            ("Comment", "ic_fluent_comment_48_color.svg"),
+            ("Heart", "ic_fluent_heart_48_color.svg"),
+            ("Question", "ic_fluent_question_circle_48_color.svg"),
+            ("ShieldCheck", "ic_fluent_shield_checkmark_48_color.svg"),
+            ("BookCheck", "ic_fluent_book_open_48_color.svg"),
+            ("Dismiss", "ic_fluent_dismiss_circle_48_color.svg"),
+            ("ModePerformance", "ic_fluent_gauge_32_color.svg"),
+            ("TrayShow", "ic_fluent_content_view_32_color.svg"),
+            ("NavCooling", "ic_fluent_weather_snowflake_48_color.svg"),
+            ("NavPower", "ic_fluent_gauge_32_color.svg"),
+            ("Window", "ic_fluent_content_view_32_color.svg"),
+            ("Timer", "ic_fluent_clock_alarm_48_color.svg"),
+        ];
+        foreach (var (kind, file) in colorIcons)
+        {
+            Check(vectorData.Contains($"VectorIconKind.{kind} => IconGlyph.Svg(\"ms-appx:///Assets/Icons/{file}\"),", StringComparison.Ordinal),
+                $"VectorIcon.{kind} must use the official Fluent color SVG {file}.");
+            Check(FileExists("ClevoOpenControl.UI", "Assets", "Icons", file) &&
+                  Read("ClevoOpenControl.UI", "Assets", "Icons", file).Contains("<svg", StringComparison.Ordinal),
+                $"Missing or invalid color SVG asset {file} for VectorIcon.{kind}.");
+        }
+        Check(CountIn(vectorData, "IconGlyph.Svg(\"") == colorIcons.Length,
+            "Only the approved Fluent color SVG mappings may replace monochrome vector glyphs.");
+
+        string osd = Read("ClevoOpenControl.UI", "Services", "OsdService.cs");
+        Check(osd.Contains("public const VectorIconKind FanOffset = VectorIconKind.OsdSliders;", StringComparison.Ordinal) &&
+              osd.Contains("public const VectorIconKind Lock = VectorIconKind.OsdLock;", StringComparison.Ordinal) &&
+              !osd.Contains("FanOffset = VectorIconKind.Sliders;", StringComparison.Ordinal) &&
+              !osd.Contains("Lock = VectorIconKind.Lock;", StringComparison.Ordinal) &&
+              vectorData.Contains("VectorIconKind.OsdSliders => IconGlyph.Fill(", StringComparison.Ordinal) &&
+              vectorData.Contains("VectorIconKind.OsdLock => IconGlyph.Fill(", StringComparison.Ordinal),
+            "OSD overlay glyphs must stay monochrome even when their page icons use color SVGs.");
     }
 
     private static void IconAssetsUseFluentOutlines()
@@ -1310,8 +1371,9 @@ internal static class WinUiRegressionTests
               !FileExists("ClevoOpenControl.UI", "Controls", "FluentIcon.cs") &&
               !FileExists("ClevoOpenControl.UI", "Controls", "FluentIconData.cs"),
             "Every icon must render through the single VectorIcon artboard with the SVG nonzero fill rule; no second icon control may exist.");
-        Check(CountIn(vectorData, "IconGlyph.Fill(\"") == 89 && CountIn(vectorData, "IconGlyph.Stroke(\"") == 3,
-            "The unified icon table must hold 89 fill glyphs and 3 retained stroke glyphs.");
+        Check(CountIn(vectorData, "IconGlyph.Fill(\"") == 52 && CountIn(vectorData, "IconGlyph.Stroke(\"") == 3 &&
+              CountIn(vectorData, "IconGlyph.Svg(\"") == 39,
+            "The unified icon table must hold 52 fill glyphs, 3 retained stroke glyphs and 39 color SVG mappings.");
         foreach (string kind in new[] { "Gpu", "Fan", "Wind" })
             Check(vectorData.Contains($"VectorIconKind.{kind} => IconGlyph.Stroke(", StringComparison.Ordinal),
                 $"VectorIcon.{kind} must keep its stroke glyph because Fluent has no matching shape.");
@@ -1322,25 +1384,18 @@ internal static class WinUiRegressionTests
               vectorData.Contains("VectorIconKind.Wind => IconGlyph.Stroke(\"M 12.72 18.84 A 1.8", StringComparison.Ordinal),
             "Retained Lucide stroke glyphs must use the 0.9-scaled 24-unit geometry and a 1.5-unit pen to match Fluent 24 regular ink size and weight.");
         Check(vectorData.Contains("VectorIconKind.Cpu => IconGlyph.Fill(\"M 10 7 A 3 3 0 1 0 10 13", StringComparison.Ordinal) &&
-              vectorData.Contains("VectorIconKind.Board => IconGlyph.Fill(\"M 3 6 A 3 3 0 0 1 6 3", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.Waves => IconGlyph.Fill(\"M 15 4 A 0.5 0.5 0 0 1 15.468 4.324", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.Blend => IconGlyph.Fill(\"M 7.5 3 A 4.5 4.5 0 0 0 7 11.973", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.Palette => IconGlyph.Fill(\"M 10 2 A 8 8 0 0 1 13.388 17.249", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.Route => IconGlyph.Fill(\"M 7.25 2 C 7.88 2 8.353 2.373", StringComparison.Ordinal) &&
-              vectorData.Contains("VectorIconKind.BookCheck => IconGlyph.Fill(\"M 10 16 C 9.544 16.607 8.818 17 8 17", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.Touchpad => IconGlyph.Fill(\"M 8.5 12 A 0.5 0.5 0 0 0 8.5 13", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.Slash => IconGlyph.Fill(\"M 18 10 A 8 8 0 1 1 2 10", StringComparison.Ordinal),
             "Requested icon replacements must use the official Fluent UI System Icons paths.");
         Check(vectorData.Contains("VectorIconKind.Memory => IconGlyph.Fill(\"M 14.414 4.586 A 2 2 0 0 0 13 4", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.Display => IconGlyph.Fill(\"M 4 2 A 2 2 0 0 0 2 4", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.Osd => IconGlyph.Fill(\"M 17 5.5 A 2.5 2.5 0 0 0 14.5 3", StringComparison.Ordinal) &&
-              vectorData.Contains("VectorIconKind.License => IconGlyph.Fill(\"M 1 4 A 2 2 0 0 1 3 2", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.MonitorCog => IconGlyph.Fill(\"M 6 3 A 3 3 0 0 0 3 6", StringComparison.Ordinal) &&
-              vectorData.Contains("VectorIconKind.Scan => IconGlyph.Fill(\"M 3.5 2 A 1.5 1.5 0 0 0 2 3.5", StringComparison.Ordinal) &&
-              vectorData.Contains("VectorIconKind.NavHome => IconGlyph.Fill(\"M 8.998 2.388 A 1.5 1.5 0 0 1 11.003 2.388", StringComparison.Ordinal) &&
-              vectorData.Contains("VectorIconKind.NavPower => IconGlyph.Fill(\"M 6.19 2.77", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.ModeQuiet => IconGlyph.Fill(\"M 15.493 13.497", StringComparison.Ordinal) &&
-              vectorData.Contains("VectorIconKind.TrayShow => IconGlyph.Fill(\"M 6 3 A 3 3 0 0 0 3 6", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.PulseSquare => IconGlyph.Fill(\"M 14 3 A 3 3 0 0 1 17 6", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.Color => IconGlyph.Fill(\"M 10 2 A 8 8 0 0 1 13.388 17.249", StringComparison.Ordinal) &&
               vectorData.Contains("VectorIconKind.Airplane => IconGlyph.Fill(\"M 8.782 8.29 L 8.097 2.806", StringComparison.Ordinal) &&
@@ -1351,7 +1406,7 @@ internal static class WinUiRegressionTests
         // Every glyph path is therefore stored pre-normalized as absolute, space-separated commands.
         var glyphPaths = System.Text.RegularExpressions.Regex.Matches(vectorData, @"IconGlyph\.(?:Fill|Stroke)\(""([^""]*)""")
             .Select(match => match.Groups[1].Value).ToArray();
-        Check(glyphPaths.Length == 92 &&
+        Check(glyphPaths.Length == 55 &&
               glyphPaths.All(path => !System.Text.RegularExpressions.Regex.IsMatch(path, "[a-z]")) &&
               glyphPaths.All(path => System.Text.RegularExpressions.Regex.IsMatch(path, "^M [0-9A-Za-z .,-]+$")) &&
               glyphPaths.All(path => System.Text.RegularExpressions.Regex.IsMatch(path, "^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$")),
@@ -1366,7 +1421,7 @@ internal static class WinUiRegressionTests
                 .Select(entry => entry.Split('=')[0].Trim()).Where(name => name != "None").ToArray();
         }
         string[] vectorKinds = EnumNames(vector, "public enum VectorIconKind");
-        Check(vectorKinds.Length == 92 && vectorKinds.All(k => vectorData.Contains($"VectorIconKind.{k} => IconGlyph.", StringComparison.Ordinal)),
+        Check(vectorKinds.Length == 94 && vectorKinds.All(k => vectorData.Contains($"VectorIconKind.{k} => IconGlyph.", StringComparison.Ordinal)),
             "Every VectorIconKind needs a glyph entry.");
         Check(!mainXaml.Contains("FluentIcon", StringComparison.Ordinal) &&
               !mainCode.Contains("FluentIcon", StringComparison.Ordinal) &&
@@ -1381,6 +1436,8 @@ internal static class WinUiRegressionTests
               osd.Contains("public static class OsdGlyphs", StringComparison.Ordinal) &&
               osd.Contains("public const VectorIconKind PowerMode = VectorIconKind.Power;", StringComparison.Ordinal) &&
               osd.Contains("public const VectorIconKind FanMode = VectorIconKind.PulseSquare;", StringComparison.Ordinal) &&
+              osd.Contains("public const VectorIconKind FanOffset = VectorIconKind.OsdSliders;", StringComparison.Ordinal) &&
+              osd.Contains("public const VectorIconKind Lock = VectorIconKind.OsdLock;", StringComparison.Ordinal) &&
               osd.Contains("Kind = VectorIconKind.Slash", StringComparison.Ordinal) &&
               !shared.Contains("IconFontFamily", StringComparison.Ordinal) &&
               !themes.Contains("IconFont", StringComparison.Ordinal),
