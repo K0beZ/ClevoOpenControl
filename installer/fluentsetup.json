@@ -48,7 +48,9 @@
         "Wpf.Ui.dll",
         "Wpf.Ui.Abstractions.dll",
         "Microsoft.Web.WebView2*.dll",
-        "WebView2Loader.dll"
+        "WebView2Loader.dll",
+        "coc_core_service.dll",
+        "core\\ClevoOpenControl.exe"
       ]
     },
     "minWindowsBuild": 17763,

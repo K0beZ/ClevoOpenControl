@@ -1,14 +1,9 @@
-## 0.0.9.2
-- Share the fan-mode and Fn hotkey action logic between the main window and the background shell, so both use the same actions, notifications and rollback behaviour.
-- Keep the core fan schedule running when the window hands off to the background shell, and trim hidden windows even while software fan control is active.
-
-## 0.0.9.1
-- Add a lightweight background shell (`ClevoOpenControl.exe --shell`, no WinUI runtime): native tray icon and menu, native OSD, lock-key hook, Fn hotkey actions, background tray telemetry from the core service, Control Center shield guard and update checks.
-- Closing the window to the tray or starting minimized saves the page and window state, switches to the background shell and exits the WinUI process; reopening restores the page, bounds and maximized state. The in-process tray remains as a fallback in safe mode or when the shell cannot start.
-
-## 0.0.9.0
-- Move hardware access and the background runtime into the resident Rust COC Core Service (`coc-core-service.exe`), connected over an authenticated per-session named pipe: settings, runtime policy, DCHU and PawnIO transports, fan telemetry, CPU temperature and power sampling, system events and Fn hotkey listening.
-- Run the software fan scheduler and background tray telemetry in the core service; the app keeps the in-process fallback for safe mode and diagnostics, and tray, OSD and Fn hotkey actions stay in the window process at this stage.
+## 0.0.9.3
+- Split the background runtime into a resident Rust core service (`coc-core-service.exe`) launched by `ClevoOpenControl.exe`: the core owns the authenticated per-session pipe, settings, DCHU/PawnIO transports, fan telemetry and scheduler, tray telemetry, system events and the Fn hotkey listener, while the UI owns the window, tray, OSD and hotkey actions.
+- Closing to the tray releases the main window while background operation stays resident; reopening restores the saved page, placement and maximized state.
+- Harden the fan scheduler and IPC: re-assert dropped manual fan duty, refresh steady software schedules, release firmware fan control on suspend, session end and shutdown, validate requests strictly and reject stale settings writes.
+- Improve reliability: keep local system events active when the core event stream drops, reconnect before shutting down the core, retry conflicting settings saves, restore mixed-DPI window placement and trim hidden-window memory while cooling is active.
+- Fix UI and feedback details: hide internal event windows from task switchers, show lock-key OSD from EC events and the keyboard hook, correct the first OSD render scale at non-100% DPI, serialize Fn actions across suspend, hide unsupported restored pages and tray fan modes, and keep Probe settings read-only.
 
 ## 0.0.8.2
 - Add portable `scripts\test.ps1` and `scripts\clean.ps1` helpers: keep `.tools` caches bounded, verify FluentSetup and Rust toolchain versions, prune stale package versions and stop build servers after use.

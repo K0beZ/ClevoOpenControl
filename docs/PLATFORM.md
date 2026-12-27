@@ -4,18 +4,22 @@ Clevo Open Control (COC) uses native Windows APIs wherever possible. Some contro
 laptop's ACPI/EC firmware, an OEM driver or a vendor driver already installed by Windows.
 Features depend on detected capabilities; unavailable controls are hidden, disabled or read-only.
 
-## Process architecture
+## Process model
 
-Since 0.0.9.0 hardware access and background work live in a resident Rust core service, and
-since 0.0.9.1 a headless background shell owns the tray, OSD, lock-key hook and Fn hotkey
-actions while no WinUI window is open. `ClevoOpenControl.exe` serves both client roles; only
-`--shell` skips WinUI:
+Clevo Open Control uses two processes: `ClevoOpenControl.exe` (WinUI UI, tray icon, OSD and Fn
+hotkey actions) launches the resident Rust core service `coc-core-service.exe` as its direct child.
+The core service owns the authenticated per-session named pipe, settings persistence, runtime
+policy evaluation, DCHU/PawnIO hardware transports, fan telemetry and scheduler, background tray
+telemetry, system events and the Fn hotkey listener. The UI talks to it over the pipe and keeps an
+in-process fallback for safe mode and diagnostics.
 
-| Process | Binary | Responsibilities |
-|---|---|---|
-| UI process | `ClevoOpenControl.exe` (WinUI 3) | Windows, pages, OSD, tray, foreground telemetry, Fn hotkey actions and UI-side dialogs while its window is open. Starts or attaches the core service, subscribes to its event stream, keeps a reconnect watchdog and asks it to shut down on exit. Closing to the tray or starting minimized saves the page and window state, hands off to the background shell and exits the WinUI process. |
-| Background shell | `ClevoOpenControl.exe --shell` (headless, no WinUI) | Native tray icon and menu, GDI+ OSD, lock-key hook, Fn hotkey actions, `tray.status` polling from the core service, Control Center shield guard, update checks and suspend/resume fan restore. Reuses the shared managed action policy and the core fan scheduler; exits when the UI reports ready. |
-| Core process | `coc-core-service.exe` (Rust, COC Core Service) | Authenticated per-session named pipe, settings store, runtime policy evaluation, serialized DCHU/PawnIO access, fan telemetry, CPU temperature and RAPL power sampling, the software fan scheduler (`fan.schedule.*`), background tray telemetry (`tray.status`), system events and the Fn hotkey listener with a shared event stream. |
+Windows aggregates a process tree only while the parent owns a visible top-level window, so the
+UI process keeps a zero-size tool-window anchor alongside the main window. Closing the main
+window to the tray destroys its visual tree while the UI and core processes stay resident; the
+anchor keeps them grouped under the application, and reopening recreates the window from the saved
+page, placement and maximized state. Efficiency mode, working-set trimming and hidden-window
+telemetry pausing apply while the window is hidden. Internal message and anchor windows use
+tool-window styles so they never appear in the taskbar or task switcher.
 
 The pipe uses UTF-8 lines (`<operation>\t<fields...>`) with base64-encoded fields. After
 authenticating with a user-scoped token over `hello` (protocol v3), clients call settings,
@@ -29,18 +33,12 @@ allow-lists and range checks before reaching DCHU or PawnIO; PawnIO accepts only
 modules and documented IOCTL names. Safe mode does not start the core service; diagnostics and
 offline tests keep the in-process fallback. The service keeps a hidden message window for system
 events and runs the fan scheduler and tray telemetry so they survive UI reconnects; suspend,
-shutdown and idle exit release any active fan override.
+session end, shutdown and idle exit release any active fan override. The scheduler validates
+its schedule configuration and keeps firmware release safe if the EC fan mode changed in the meantime.
 
-When the WinUI window closes to the tray, it saves the page and window state, starts the
-background shell and exits without stopping the core service; reopening starts a fresh UI
-process, restores the state, and the shell exits when the UI reports ready. The UI and shell
-share `FanModeService` and `FnHotkeyActionService` so both run the same actions, notifications
-and rollback behaviour; the core-hosted fan schedule is retained across the handoff. Hidden
-windows trim their working set even while software fan control is active, and if the shell
-cannot start the UI keeps its in-process tray fallback and trims immediately. The UI reconnects
-if the pipe drops and can attach to a service left running by a previous UI process; an explicit
-exit sends `shutdown`, while a dropped client leaves the service alive until its five-minute
-idle timeout (the fan schedule keeps running).
+An explicit exit asks the UI to stop and shuts down the core service unless fan control is kept;
+a dropped client leaves the service alive until its five-minute idle timeout (the fan schedule
+keeps running).
 
 ## Bundled payloads
 
@@ -158,8 +156,9 @@ On controllers that return a valid fan layout but consistently report zero for t
 an explicit Custom request can start a software curve via the independent manual channel.
 The request must succeed, repeated packets must identify the same physical channels, and
 both the selection and per-profile slot must match. Starting requires fresh temperatures
-and matching duty feedback for every channel. No firmware table is written. A mode or
-layout change, suspend, or loss of control invalidates the session. A saved active software
+and matching duty feedback for every channel. No firmware table is written. A dropped manual
+duty is re-asserted and a steady schedule refreshes its duty packets periodically; a mode or
+layout change, suspend, or persistent loss of feedback invalidates the session. A saved active software
 curve is resumed automatically on launch, after a reboot and on resume only when the
 active-control preference, saved Custom mode, zero bitmap, matching selection and per-profile
 slot, valid curves and absence of Noiseless/Turbo all still agree; it always sends a fresh

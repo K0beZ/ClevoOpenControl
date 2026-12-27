@@ -110,7 +110,9 @@ fn run_listener(state: Arc<State>) {
     let mut reenable_at: Option<Instant> = None;
     loop {
         if state.hotkeys.restart.swap(false, Ordering::AcqRel) {
-            connection.disconnect(&state, false);
+            // An explicit restart (or resume) starts a fresh listener generation, so
+            // failed enable/ready attempts from the previous source must not stay sticky.
+            connection.disconnect(&state, true);
             failures = 0;
             retry_at = Instant::now();
             reenable_at = None;
@@ -508,7 +510,8 @@ impl LogSource {
                 continue;
             }
             let before = self.cursor;
-            parse_records(&self.buffer[..read as usize], &mut self.cursor, |raw| {
+            let read = (read as usize).min(self.buffer.len());
+            parse_records(&self.buffer[..read], &mut self.cursor, |raw| {
                 publish_hotkey(state, raw);
             });
             if self.cursor <= before {

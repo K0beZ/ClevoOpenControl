@@ -220,6 +220,12 @@ public partial class MainWindow : Window, IShellWindow
                                caps.HasDiscreteGpu || caps.HasIntegratedGpu || (caps.HasFanControl && (caps.HasCpuFan || caps.HasGpuFan));
         NavTemperature.Visibility = hasTemperatures ? Visibility.Visible : Visibility.Collapsed;
         NavBattery.Visibility = caps.HasBattery ? Visibility.Visible : Visibility.Collapsed;
+        if (_initialized && PageHost.Content is not null && FindNavItem(_currentTag) is null)
+        {
+            var dashboard = FindNavItem("dashboard");
+            if (dashboard is not null) NavList.SelectedItem = dashboard;
+            else Navigate("dashboard");
+        }
     }
 
     private void ApplyLanguage()
@@ -479,7 +485,8 @@ public partial class MainWindow : Window, IShellWindow
     private ListBoxItem? FindNavItem(string tag)
     {
         foreach (var entry in NavList.Items)
-            if (entry is ListBoxItem item && (string?)item.Tag == tag) return item;
+            if (entry is ListBoxItem item && (string?)item.Tag == tag && item.Visibility == Visibility.Visible)
+                return item;
         return null;
     }
 
@@ -594,17 +601,16 @@ public partial class MainWindow : Window, IShellWindow
             // placement and maximized state on the fresh window.
             _placementRestored = true;
             _lastMaximized = state.Maximized;
-            if (state.Bounds.Width > 1 && state.Bounds.Height > 1)
-            {
-                _lastBounds = state.Bounds;
-                WindowHelper.SetOuterBounds(this, state.Bounds);
-            }
+            bool placed = state.Bounds.Width > 1 && state.Bounds.Height > 1;
+            if (placed)
+                WindowHelper.SetOuterBounds(this, state.Bounds, state.Scale);
             if (!string.IsNullOrEmpty(state.Tag) && !string.Equals(state.Tag, _currentTag, StringComparison.Ordinal))
             {
                 Navigate(state.Tag);
                 UpdateNavItemForegrounds();
             }
             WindowHelper.Show(this);
+            if (placed) _lastBounds = WindowHelper.GetOuterBounds(this);
             if (_lastMaximized) WindowHelper.SetMaximized(this, true);
             return;
         }
@@ -619,20 +625,19 @@ public partial class MainWindow : Window, IShellWindow
             WindowHelper.SetMaximized(this, _lastMaximized);
     }
 
-    /// <summary>Captures the shell's lightweight view state before the window is released.</summary>
+    /// <summary>Captures the lightweight view state before the window is released.</summary>
     internal ShellWindowState CaptureShellState()
     {
         bool maximized = _lastMaximized || WindowHelper.IsMaximized(this);
         Rect bounds = _lastBounds ?? WindowHelper.GetOuterBounds(this);
         if (!maximized && WindowHelper.IsShown(this) && !WindowHelper.IsMinimized(this))
             bounds = WindowHelper.GetOuterBounds(this);
-        return new ShellWindowState(_currentTag, maximized, bounds);
+        return new ShellWindowState(_currentTag, maximized, bounds, WindowHelper.GetScale(this));
     }
 
     /// <summary>
-    /// Releases the page visual trees and destroys the window. The caller normally hands off
-    /// to the headless background shell and exits this process; fallback keeps the UI tray
-    /// shell resident. Reopening recreates the window from the saved state.
+    /// Releases the page visual trees and destroys the window while the UI process stays
+    /// resident in the tray. Reopening recreates the window from the saved state.
     /// </summary>
     internal void CloseToTray()
     {

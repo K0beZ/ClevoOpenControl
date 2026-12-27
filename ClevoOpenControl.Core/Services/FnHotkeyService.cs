@@ -96,7 +96,8 @@ public sealed partial class FnHotkeyService : AutoListener<FnHotkeyEventArgs>
                 _coreMode = false;
                 return false;
             }
-            CoreServiceClient.RestartHotkeys();
+            // The core listener persists across client attach/detach and restarts itself on
+            // resume; restarting it here would drop events while the other process still runs.
             IsRunning = true;
             StatusText = "Core service";
             if (CoreServiceClient.TryGetHotkeyStatus(out bool running, out string status))

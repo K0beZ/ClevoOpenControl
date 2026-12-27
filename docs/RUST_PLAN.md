@@ -1,10 +1,10 @@
 # Rust migration plan
 
 The WinUI 3 client is the shipping UI process. Portable Rust modules live in `native/` and are
-built as both a C ABI library (`coc_native.dll`) and the resident COC Core Service executable
-(`coc-core-service.exe`). The core service owns the authenticated per-session pipe, settings,
-runtime policy and DCHU/PawnIO transports; UI, XAML and UI-coupled services stay managed. The
-toolchain stays inside `.tools`; nothing is installed system-wide.
+built as a C ABI library (`coc_native.dll`) loaded by `ClevoOpenControl.Core` and as the resident
+COC Core Service executable (`coc-core-service.exe`) launched by the UI as a child process. The core service owns the authenticated per-session pipe,
+settings, runtime policy and DCHU/PawnIO transports; UI, XAML and UI-coupled services stay
+managed. The toolchain stays inside `.tools`; nothing is installed system-wide.
 
 ## Workspace
 
@@ -30,11 +30,10 @@ toolchain stays inside `.tools`; nothing is installed system-wide.
 4. DCHU DLL loading, fan telemetry, CPU temperature/power sampling, the software fan scheduler,
    background tray telemetry, PawnIO handles, the system event monitor and the Fn hotkey
    listener live in `coc-core-service`; callers stay managed behind the IPC client with an
-   in-process fallback for safe mode and diagnostics. The headless `--shell` process owns the
-   tray, native OSD, lock-key hook and Fn hotkey actions while the WinUI process is closed; UI
-   windows, pages and foreground telemetry stay in C#. Shared managed policy (`FanModeService`,
-   `FnHotkeyActionService`) is reused by both client roles. Undocumented powrprof overlay APIs
-   stay in C# with runtime export probing.
+   in-process fallback for safe mode and diagnostics. The WinUI process owns the tray, native
+   OSD, lock-key hook and Fn hotkey actions; UI windows, pages and foreground telemetry stay in
+   C#. Shared managed policy (`FanModeService`, `FnHotkeyActionService`) stays in Core.
+   Undocumented powrprof overlay APIs stay in C# with runtime export probing.
    For Control Center cleanup, native name and path matches identify candidates only. The
    managed service checks registration, publisher and installation path or Windows package
    identity before acting. An empty inventory is not confirmation of an uninstall.

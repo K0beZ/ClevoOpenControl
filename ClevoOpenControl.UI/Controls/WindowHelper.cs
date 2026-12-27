@@ -81,6 +81,8 @@ public static class WindowHelper
     private static readonly HashSet<IntPtr> LayeredHwnds = new();
     private static readonly HashSet<IntPtr> MinimizedHwnds = new();
     private static readonly Dictionary<XamlRoot, WeakReference<Window>> RootMap = new();
+    private static readonly Dictionary<Window, XamlRoot> WindowRoots = new();
+    private static readonly Dictionary<Window, IntPtr> WindowHandles = new();
 
     public static IntPtr GetHwnd(Window window)
     {
@@ -144,6 +146,7 @@ public static class WindowHelper
         catch { }
 
         IntPtr hwnd = GetHwnd(window);
+        if (hwnd != IntPtr.Zero) WindowHandles[window] = hwnd;
         if (hwnd != IntPtr.Zero)
         {
             if (!border)
@@ -410,14 +413,22 @@ public static class WindowHelper
             void Remember(object? sender, RoutedEventArgs e)
             {
                 root.Loaded -= Remember;
-                if (root.XamlRoot is { } xamlRoot) RootMap[xamlRoot] = new WeakReference<Window>(window);
+                if (root.XamlRoot is { } xamlRoot)
+                {
+                    RootMap[xamlRoot] = new WeakReference<Window>(window);
+                    WindowRoots[window] = xamlRoot;
+                }
             }
             void ApplyFont(object? sender, RoutedEventArgs e)
             {
                 root.Loaded -= ApplyFont;
                 UiFontService.ApplyToTree(root);
             }
-            if (root.IsLoaded && root.XamlRoot is { } ready) RootMap[ready] = new WeakReference<Window>(window);
+            if (root.IsLoaded && root.XamlRoot is { } ready)
+            {
+                RootMap[ready] = new WeakReference<Window>(window);
+                WindowRoots[window] = ready;
+            }
             else root.Loaded += Remember;
             if (root.IsLoaded) UiFontService.ApplyToTree(root);
             else root.Loaded += ApplyFont;
@@ -428,6 +439,7 @@ public static class WindowHelper
     {
         if (sender is not Window window) return;
         IntPtr hwnd = GetHwnd(window);
+        if (WindowHandles.Remove(window, out var savedHwnd) && hwnd == IntPtr.Zero) hwnd = savedHwnd;
         if (hwnd != IntPtr.Zero)
         {
             if (Subclasses.Remove(hwnd, out var proc)) RemoveWindowSubclass(hwnd, proc, 1);
@@ -439,6 +451,7 @@ public static class WindowHelper
             MinimizedHwnds.Remove(hwnd);
         }
         window.Activated -= OnCustomTitleBarActivated;
+        if (WindowRoots.Remove(window, out var savedRoot)) RootMap.Remove(savedRoot);
         if (window.Content is FrameworkElement root && root.XamlRoot is { } xamlRoot) RootMap.Remove(xamlRoot);
         for (int i = AllWindows.Count - 1; i >= 0; i--)
         {
@@ -800,12 +813,12 @@ public static class WindowHelper
     }
 
     /// <summary>Restores an outer window rectangle in DIPs before the window is shown again.</summary>
-    public static void SetOuterBounds(Window window, Rect bounds)
+    public static void SetOuterBounds(Window window, Rect bounds, double sourceScale = 0)
     {
         if (!IsWindowAlive(window) || bounds.Width <= 1 || bounds.Height <= 1) return;
         try
         {
-            double scale = Math.Max(0.01, GetScale(window));
+            double scale = sourceScale > 0.01 ? sourceScale : Math.Max(0.01, GetScale(window));
             int x = (int)Math.Round(bounds.X * scale);
             int y = (int)Math.Round(bounds.Y * scale);
             int width = (int)Math.Round(bounds.Width * scale);
