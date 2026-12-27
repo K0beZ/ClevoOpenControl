@@ -1,3 +1,7 @@
+## 0.0.9.1
+- Add a lightweight background shell (`ClevoOpenControl.exe --shell`, no WinUI runtime): native tray icon and menu, native OSD, lock-key hook, Fn hotkey actions, background tray telemetry from the core service, Control Center shield guard and update checks.
+- Closing the window to the tray or starting minimized saves the page and window state, switches to the background shell and exits the WinUI process; reopening restores the page, bounds and maximized state. The in-process tray remains as a fallback in safe mode or when the shell cannot start.
+
 ## 0.0.9.0
 - Move hardware access and the background runtime into the resident Rust COC Core Service (`coc-core-service.exe`), connected over an authenticated per-session named pipe: settings, runtime policy, DCHU and PawnIO transports, fan telemetry, CPU temperature and power sampling, system events and Fn hotkey listening.
 - Run the software fan scheduler and background tray telemetry in the core service; the app keeps the in-process fallback for safe mode and diagnostics, and tray, OSD and Fn hotkey actions stay in the window process at this stage.

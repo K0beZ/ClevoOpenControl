@@ -207,9 +207,11 @@ language-specific tray and OSD previews, these screenshots are shared and shown 
 - **Tray menu** — Right-click the tray icon to switch power modes, show the window or exit. Use ↑/↓ or Home/End to
   move, Enter or Space to activate, and Esc to close. No check mark appears if the mode cannot be read.
 - **Background operation** — hiding the window pauses full telemetry. The tray tooltip uses a smaller sensor set.
-  Efficiency mode (on by default) lowers priority, enables EcoQoS and trims idle memory without a blocking GC only
-  while hidden or minimized; a visible window and active cooling keep normal scheduling. No telemetry is uploaded.
-  Update checks and the About page use public GitHub metadata.
+  Closing to the tray hands tray, OSD and Fn hotkey handling to a lightweight background shell while the core service
+  keeps the fan schedule and background tray telemetry running. Efficiency mode (on by default) lowers priority,
+  enables EcoQoS and trims idle memory without a blocking GC only while hidden or minimized; a visible window and
+  active cooling keep normal scheduling. No telemetry is uploaded. Update checks and the About page use public GitHub
+  metadata.
 
 ## Usage notes
 

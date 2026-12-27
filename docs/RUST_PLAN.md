@@ -30,9 +30,10 @@ toolchain stays inside `.tools`; nothing is installed system-wide.
 4. DCHU DLL loading, fan telemetry, CPU temperature/power sampling, the software fan scheduler,
    background tray telemetry, PawnIO handles, the system event monitor and the Fn hotkey
    listener live in `coc-core-service`; callers stay managed behind the IPC client with an
-   in-process fallback for safe mode and diagnostics. Foreground telemetry, WMI, UI surfaces
-   and hotkey actions remain in C#. Undocumented powrprof overlay APIs stay in C# with runtime
-   export probing.
+   in-process fallback for safe mode and diagnostics. The headless `--shell` process owns the
+   tray, native OSD, lock-key hook and Fn hotkey actions while the WinUI process is closed; UI
+   windows, pages and foreground telemetry stay in C#. Undocumented powrprof overlay APIs stay
+   in C# with runtime export probing.
    For Control Center cleanup, native name and path matches identify candidates only. The
    managed service checks registration, publisher and installation path or Windows package
    identity before acting. An empty inventory is not confirmation of an uninstall.

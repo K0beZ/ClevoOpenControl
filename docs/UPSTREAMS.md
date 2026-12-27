@@ -76,6 +76,7 @@ Local proprietary references (reviewed for protocol compatibility; not redistrib
 | 0.0.8.1 | SvgImageSource-based SVG icon rendering support and bundled Source Han Sans 2.005R CN/TW variable UI typefaces with recalibrated heading, icon, button alignment and emphasis weight |
 | 0.0.8.2 | Portable test and clean scripts with bounded `.tools` caches, toolchain version checks, installer cleanup/shield hardening, third-party notices and earlier UI/ABI fixes |
 | 0.0.9.0 | Resident Rust COC Core Service (`coc-core-service.exe`) over an authenticated per-session pipe with settings, runtime policy, DCHU/PawnIO transports, Fn hotkeys and events, fan telemetry, CPU temperature/power sampling, software fan scheduler and background tray telemetry |
+| 0.0.9.1 | Headless background shell (`--shell`) with native tray/OSD, lock-key hook, Fn hotkey actions and core tray telemetry; UI handoff with saved page/window state |
 
 ## Repository groups
 

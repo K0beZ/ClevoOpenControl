@@ -6,11 +6,15 @@ Features depend on detected capabilities; unavailable controls are hidden, disab
 
 ## Process architecture
 
-Since 0.0.9.0 the application is split into two processes:
+Since 0.0.9.0 hardware access and background work live in a resident Rust core service, and
+since 0.0.9.1 a headless background shell owns the tray, OSD, lock-key hook and Fn hotkey
+actions while no WinUI window is open. `ClevoOpenControl.exe` serves both client roles; only
+`--shell` skips WinUI:
 
 | Process | Binary | Responsibilities |
 |---|---|---|
-| UI process | `ClevoOpenControl.exe` (WinUI 3) | Windows, pages, OSD, tray, foreground telemetry, Fn hotkey actions and UI-side dialogs. Starts or attaches the core service and asks it to shut down on exit. |
+| UI process | `ClevoOpenControl.exe` (WinUI 3) | Windows, pages, OSD, tray, foreground telemetry, Fn hotkey actions and UI-side dialogs while its window is open. Starts or attaches the core service, subscribes to its event stream, keeps a reconnect watchdog and asks it to shut down on exit. Closing to the tray or starting minimized saves the page and window state, hands off to the background shell and exits the WinUI process. |
+| Background shell | `ClevoOpenControl.exe --shell` (headless, no WinUI) | Native tray icon and menu, GDI+ OSD, lock-key hook, Fn hotkey actions, `tray.status` polling from the core service, Control Center shield guard, update checks and suspend/resume fan restore. Exits when the UI reports ready. |
 | Core process | `coc-core-service.exe` (Rust, COC Core Service) | Authenticated per-session named pipe, settings store, runtime policy evaluation, serialized DCHU/PawnIO access, fan telemetry, CPU temperature and RAPL power sampling, the software fan scheduler (`fan.schedule.*`), background tray telemetry (`tray.status`), system events and the Fn hotkey listener with a shared event stream. |
 
 The pipe uses UTF-8 lines (`<operation>\t<fields...>`) with base64-encoded fields. After
@@ -25,10 +29,15 @@ allow-lists and range checks before reaching DCHU or PawnIO; PawnIO accepts only
 modules and documented IOCTL names. Safe mode does not start the core service; diagnostics and
 offline tests keep the in-process fallback. The service keeps a hidden message window for system
 events and runs the fan scheduler and tray telemetry so they survive UI reconnects; suspend,
-shutdown and idle exit release any active fan override. The UI reconnects if the pipe drops and
-can attach to a service left running by a previous UI process; an explicit exit sends `shutdown`,
-while a dropped client leaves the service alive until its five-minute idle timeout. OSD, tray,
-hotkey actions and foreground telemetry remain in the window process at this stage.
+shutdown and idle exit release any active fan override.
+
+When the WinUI window closes to the tray, it saves the page and window state, starts the
+background shell and exits without stopping the core service; reopening starts a fresh UI
+process, restores the state, and the shell exits when the UI reports ready. If the shell cannot
+start, the UI keeps its in-process tray fallback. The UI reconnects if the pipe drops and can
+attach to a service left running by a previous UI process; an explicit exit sends `shutdown`,
+while a dropped client leaves the service alive until its five-minute idle timeout (the fan
+schedule keeps running).
 
 ## Bundled payloads
 
