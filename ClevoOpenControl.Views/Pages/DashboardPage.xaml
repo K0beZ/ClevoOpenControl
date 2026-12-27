@@ -389,6 +389,7 @@
                                                 CornerRadius="{ThemeResource ControlCornerRadius}"
                                                 Click="DisplayModelPill_Click">
                                             <TextBlock x:Name="DisplayModelText" Style="{StaticResource CaptionTextStyle}"
+                                                       controls:OpticalText.Center="True"
                                                        TextTrimming="CharacterEllipsis" MaxWidth="130" />
                                         </Button>
                                     </Grid>

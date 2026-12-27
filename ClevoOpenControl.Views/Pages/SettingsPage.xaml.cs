@@ -83,6 +83,7 @@ public partial class SettingsPage : UserControl
     public SettingsPage()
     {
         InitializeComponent();
+        ComponentsStatusGlyph.Margin = IconLayout.TopAlignedIconMargin;
         OsdOpacitySlider.LostFocus += (_, _) => CommitOsdOpacity();
         OsdOpacitySlider.AddHandler(UIElement.PointerReleasedEvent,
             new PointerEventHandler((_, _) => CommitOsdOpacity()), handledEventsToo: true);
