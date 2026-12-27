@@ -75,6 +75,7 @@ Local proprietary references (reviewed for protocol compatibility; not redistrib
 | 0.0.8.0 | Unified Fluent icon table and alignment, shared UI timers/cadence/motion/ranges/layout limits, runtime efficiency and trim policy, JSON/log/atomic/ZIP storage, DCHU/Win32 constants, process capture and Rust power-rule parity, contextual hardware feature contracts, telemetry caching/background LHM fallback, profile migration, lock keys, OSD focus, Efficiency mode, content-fitted GPU management/dashboard windows, one-line English memory specs, single-stroke rounded input outlines with the stock ComboBox popup chain and a per-pixel-alpha layered OSD overlay |
 | 0.0.8.1 | SvgImageSource-based SVG icon rendering support and bundled Source Han Sans 2.005R CN/TW variable UI typefaces with recalibrated heading, icon, button alignment and emphasis weight |
 | 0.0.8.2 | Portable test and clean scripts with bounded `.tools` caches, toolchain version checks, installer cleanup/shield hardening, third-party notices and earlier UI/ABI fixes |
+| 0.0.9.0 | Resident Rust COC Core Service (`coc-core-service.exe`) over an authenticated per-session pipe with settings, runtime policy, DCHU/PawnIO transports, Fn hotkeys and events, fan telemetry, CPU temperature/power sampling, software fan scheduler and background tray telemetry |
 
 ## Repository groups
 

@@ -1,3 +1,7 @@
+## 0.0.9.0
+- Move hardware access and the background runtime into the resident Rust COC Core Service (`coc-core-service.exe`), connected over an authenticated per-session named pipe: settings, runtime policy, DCHU and PawnIO transports, fan telemetry, CPU temperature and power sampling, system events and Fn hotkey listening.
+- Run the software fan scheduler and background tray telemetry in the core service; the app keeps the in-process fallback for safe mode and diagnostics, and tray, OSD and Fn hotkey actions stay in the window process at this stage.
+
 ## 0.0.8.2
 - Add portable `scripts\test.ps1` and `scripts\clean.ps1` helpers: keep `.tools` caches bounded, verify FluentSetup and Rust toolchain versions, prune stale package versions and stop build servers after use.
 - Fix earlier UI and tooling issues found during the split review: Cooling capability gating and stale page state, duplicate page event subscriptions, disposed OSD updates, Control Center cleanup/shield script safety, legacy fan ABI bounds and third-party notices.

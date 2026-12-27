@@ -241,7 +241,7 @@ ClevoOpenControl\             應用程式入口與主視窗
 ClevoOpenControl.SetupHelper\ 在地化安裝助手
 ClevoOpenControl.Probe\       唯讀能力與遙測探測工具（需要系統管理員權限）
 ClevoOpenControl.Tests\       離線回歸測試（不隨應用程式安裝）
-native\                       Rust 工作區（可移植邏輯與 Win32 系統輔助，產生 coc_native.dll）
+native\                       Rust 工作區（可移植邏輯、Win32 系統輔助與核心服務，產生 coc_native.dll、coc-core-service.exe）
 drivers\                      PawnIO、AcpiBridge 套件與 DCHU 檔案
 installer\                    FluentSetup 專案
 scripts\                      環境與建置腳本

@@ -1,19 +1,21 @@
 # Rust migration plan
 
-The WinUI 3 client is the shipping application. Portable Rust modules live in `native/` and are
-built as a C ABI library (`coc_native.dll`) loaded by `ClevoOpenControl.Core`. UI, XAML and
-UI-coupled services stay managed. The toolchain stays inside `.tools`; nothing is installed
-system-wide.
+The WinUI 3 client is the shipping UI process. Portable Rust modules live in `native/` and are
+built as both a C ABI library (`coc_native.dll`) and the resident COC Core Service executable
+(`coc-core-service.exe`). The core service owns the authenticated per-session pipe, settings,
+runtime policy and DCHU/PawnIO transports; UI, XAML and UI-coupled services stay managed. The
+toolchain stays inside `.tools`; nothing is installed system-wide.
 
 ## Workspace
 
 | Path | Responsibility |
 |---|---|
-| `native/crates/coc-core` | Pure portable domain logic: fan curve math, fan mode rules, fan telemetry decoding and fan table layout rules, power limit, GPU switch and power mode rules, battery charge and capacity/health/status rules, Control Center cleanup matching and uninstall command rules, GPU adapter name and performance-counter matching rules, internal display mode rules, ACPI bridge/component and keyboard settings rules, release version and tag rules, nvidia-smi output parsers, keyboard lighting encoders, keyboard scan mapping, light bar state/command rules and trend history record codec |
+| `native/crates/coc-core` | Pure portable domain logic: fan curve math, fan mode rules, fan telemetry decoding and fan table layout rules, power limit, GPU switch and power mode rules, battery charge and capacity/health/status rules, Control Center cleanup matching and uninstall command rules, GPU adapter name and performance-counter matching rules, internal display mode rules, ACPI bridge/component and keyboard settings rules, release version and tag rules, nvidia-smi output parsers, keyboard lighting encoders, keyboard scan mapping, light bar state/command rules, trend history record codec and runtime policy |
 | `native/crates/coc-protocol` | DCHU packet allow-lists, range checks, fan-table package-pair validation, EC request checks and payload hashing |
 | `native/crates/coc-safety` | Fan control temperature filter, hysteresis, thermal guard, target deadband and slew limiting |
 | `native/crates/coc-win32` | Documented Win32 process and system-state helpers via `windows-sys` 0.101.0: background priority/EcoQoS/memory priority, working-set trim, idle time and AC power status |
 | `native/crates/coc-abi` | Stable C ABI cdylib (`coc_native.dll`) with caller-owned buffers and `coc_abi_version` |
+| `native/crates/coc-core-service` | Resident COC Core Service (`coc-core-service.exe`): authenticated per-session named pipe, settings store, runtime policy, serialized DCHU/PawnIO access, fan telemetry, CPU temperature and power sampling, software fan scheduler, background tray telemetry, system event monitor, Fn hotkey listener/event stream, single-instance mutex and idle shutdown |
 | `native/crates/coc-probe` | Planned: read-only diagnostic CLI matching `ClevoOpenControl.Probe` |
 | `scripts/build-native.ps1` | Builds the workspace with the portable toolchain; called by the Core MSBuild target |
 
@@ -25,9 +27,12 @@ system-wide.
    unchanged during conversion.
 3. Do not convert WinUI pages/controls, themes or other UI-facing code that would make upstream
    syncing harder.
-4. Keep hardware, driver, DLL, WMI and UI-window adapters in C#; Rust owns pure deterministic
-   rules plus the documented process/system calls in `coc-win32`. Undocumented powrprof overlay
-   APIs stay in C# with runtime export probing.
+4. DCHU DLL loading, fan telemetry, CPU temperature/power sampling, the software fan scheduler,
+   background tray telemetry, PawnIO handles, the system event monitor and the Fn hotkey
+   listener live in `coc-core-service`; callers stay managed behind the IPC client with an
+   in-process fallback for safe mode and diagnostics. Foreground telemetry, WMI, UI surfaces
+   and hotkey actions remain in C#. Undocumented powrprof overlay APIs stay in C# with runtime
+   export probing.
    For Control Center cleanup, native name and path matches identify candidates only. The
    managed service checks registration, publisher and installation path or Windows package
    identity before acting. An empty inventory is not confirmation of an uninstall.

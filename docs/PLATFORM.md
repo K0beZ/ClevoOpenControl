@@ -4,6 +4,32 @@ Clevo Open Control (COC) uses native Windows APIs wherever possible. Some contro
 laptop's ACPI/EC firmware, an OEM driver or a vendor driver already installed by Windows.
 Features depend on detected capabilities; unavailable controls are hidden, disabled or read-only.
 
+## Process architecture
+
+Since 0.0.9.0 the application is split into two processes:
+
+| Process | Binary | Responsibilities |
+|---|---|---|
+| UI process | `ClevoOpenControl.exe` (WinUI 3) | Windows, pages, OSD, tray, foreground telemetry, Fn hotkey actions and UI-side dialogs. Starts or attaches the core service and asks it to shut down on exit. |
+| Core process | `coc-core-service.exe` (Rust, COC Core Service) | Authenticated per-session named pipe, settings store, runtime policy evaluation, serialized DCHU/PawnIO access, fan telemetry, CPU temperature and RAPL power sampling, the software fan scheduler (`fan.schedule.*`), background tray telemetry (`tray.status`), system events and the Fn hotkey listener with a shared event stream. |
+
+The pipe uses UTF-8 lines (`<operation>\t<fields...>`) with base64-encoded fields. After
+authenticating with a user-scoped token over `hello` (protocol v3), clients call settings,
+runtime policy, DCHU/PawnIO, fan sampling and scheduling, tray telemetry, hotkey, event and
+shutdown operations. Events use a second authenticated connection and push Fn hotkey and system
+power/display/preference/session changes.
+
+The core service runs with the UI's elevated token and accepts connections only from the
+expected app image in the same session. Requests are bounded and validated by the Rust
+allow-lists and range checks before reaching DCHU or PawnIO; PawnIO accepts only the bundled
+modules and documented IOCTL names. Safe mode does not start the core service; diagnostics and
+offline tests keep the in-process fallback. The service keeps a hidden message window for system
+events and runs the fan scheduler and tray telemetry so they survive UI reconnects; suspend,
+shutdown and idle exit release any active fan override. The UI reconnects if the pipe drops and
+can attach to a service left running by a previous UI process; an explicit exit sends `shutdown`,
+while a dropped client leaves the service alive until its five-minute idle timeout. OSD, tray,
+hotkey actions and foreground telemetry remain in the window process at this stage.
+
 ## Bundled payloads
 
 | Payload | License | Purpose |
@@ -15,7 +41,7 @@ Features depend on detected capabilities; unavailable controls are hidden, disab
 | LibreHardwareMonitorLib 0.9.6 | MPL-2.0 | Fallback CPU/GPU/memory/motherboard/storage sensors (unmodified NuGet dependency) |
 | .NET 11 Runtime | MIT | Self-contained runtime bundled in the application payload |
 | Windows App SDK (WinUI) 2.7.2 | MIT | Self-contained WinUI 3 runtime and controls bundled with the app |
-| windows-sys 0.101.0 (compiled into `coc_native.dll`) | MIT / Apache-2.0 | Win32 process power/priority, working-set trim, idle time and AC power status bindings |
+| windows-sys 0.101.0 (compiled into `coc_native.dll` and `coc-core-service.exe`) | MIT / Apache-2.0 | Win32 process power/priority, working-set trim, idle time, AC power, named-pipe, window-message and DCHU/PawnIO bindings |
 | Source Han Sans 2.005R (`ClevoOpenControl.UI/Assets/Fonts/SourceHanSansCN-VF.ttf` and `SourceHanSansTW-VF.ttf`) | SIL Open Font License 1.1, unmodified | Application UI variable typefaces with CN-first selection for Simplified Chinese and TW-first selection for Traditional Chinese; license retained beside the fonts as `SourceHanSans_LICENSE.txt` |
 
 The AcpiBridge and DCHU binaries remain under their OEM licenses and are not covered by the

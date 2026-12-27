@@ -327,7 +327,7 @@ ClevoOpenControl\             application entry and main window
 ClevoOpenControl.SetupHelper\ localized setup helper
 ClevoOpenControl.Probe\       read-only capability and telemetry probe (requires administrator)
 ClevoOpenControl.Tests\       offline regression executable (not installed)
-native\                       Rust workspace for portable logic and Win32 system helpers (coc_native.dll)
+native\                       Rust workspace for portable logic, Win32 helpers and the core service (coc_native.dll, coc-core-service.exe)
 drivers\                      PawnIO, AcpiBridge packages and DCHU files
 installer\                    FluentSetup project
 scripts\                      environment and build scripts
